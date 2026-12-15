@@ -937,12 +937,13 @@
     const q = document.getElementById('searchInput').value.trim().toLowerCase();
 
     const list = state.products.filter(p => {
+      const okStock = Number(p.stock) > 0;
       const okCat = state.activeCat === 'all' || Number(p.category_id) === Number(state.activeCat);
       const okQ = !q
         || (p.title || '').toLowerCase().includes(q)
         || (p.description || '').toLowerCase().includes(q)
         || (p.variant || '').toLowerCase().includes(q);
-      return okCat && okQ;
+      return okStock && okCat && okQ;
     });
 
     if (!list.length) {
