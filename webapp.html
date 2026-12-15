@@ -1336,37 +1336,68 @@
     showToast('Заказ готов к отправке менеджеру');
   }
 
-  async function createCategory() {
-    const icon = document.getElementById('newCatIcon').value.trim() || '📁';
-    const name = document.getElementById('newCatName').value.trim();
-    if (!name) {
-      showToast('Введите название категории');
+ async function createProduct() {
+    const catSelect = document.getElementById('newProdCat');
+    const rawCat = catSelect ? catSelect.value : '';
+    const category_id = rawCat !== '' && !Number.isNaN(Number(rawCat)) ? Number(rawCat) : null;
+
+    const icon = document.getElementById('newProdIcon').value.trim() || '📦';
+    const title = document.getElementById('newProdTitle').value.trim();
+    const variant = document.getElementById('newProdVariant').value.trim();
+    const price = Number(document.getElementById('newProdPrice').value || 0);
+    const stock = Number(document.getElementById('newProdStock').value || 0);
+    const description = document.getElementById('newProdDesc').value.trim();
+
+    if (!title) {
+      showToast('Введите название товара');
       return;
     }
 
+    const payload = { category_id, icon, title, variant, price, stock, description };
+    let created = null;
+
     try {
-      const res = await fetch('/api/categories', {
+      const res = await fetch('/api/products', {
         method: 'POST',
         headers: getAuthHeaders(),
-        body: JSON.stringify({ icon, name }),
+        body: JSON.stringify(payload),
       });
-      const data = await res.json();
-      if (data.category) {
-        state.categories.push(data.category);
-      } else {
-        state.categories.push({ id: Date.now(), icon, name });
+      if (res.ok) {
+        const data = await res.json();
+        created = data.product || (data.id ? data : null);
       }
-      document.getElementById('newCatName').value = '';
-      fillAdminCategories();
+    } catch (_) {}
+
+    const finalProduct = created
+      ? {
+          ...payload,
+          ...created,
+          id: created.id ?? Date.now(),
+          category_id: created.category_id ?? created.categoryId ?? payload.category_id,
+          price: created.price ?? payload.price,
+          stock: created.stock ?? payload.stock,
+        }
+      : { id: Date.now(), ...payload };
+
+    state.products.unshift(finalProduct);
+
+    if (
+      state.activeCat !== 'all' &&
+      finalProduct.category_id !== null &&
+      Number(finalProduct.category_id) !== Number(state.activeCat)
+    ) {
+      state.activeCat = 'all';
       renderCategories();
-      showToast('Категория добавлена');
-    } catch (_) {
-      state.categories.push({ id: Date.now(), icon, name });
-      document.getElementById('newCatName').value = '';
-      fillAdminCategories();
-      renderCategories();
-      showToast('Категория добавлена локально');
     }
+
+    document.getElementById('newProdTitle').value = '';
+    document.getElementById('newProdVariant').value = '';
+    document.getElementById('newProdPrice').value = '';
+    document.getElementById('newProdDesc').value = '';
+
+    renderProducts();
+    switchTab('catalog');
+    showToast('Товар добавлен');
   }
 
   async function createProduct() {
