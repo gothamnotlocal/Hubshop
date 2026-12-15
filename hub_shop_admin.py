@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+import hashlib
+import hmac
 import html
+import json
 import os
 import secrets
 import sqlite3
 from typing import Any
-from urllib.parse import quote, urlparse
+from urllib.parse import parse_qsl, quote, urlparse
 from urllib.request import Request as UrlRequest, urlopen
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, status
@@ -17,8 +20,9 @@ DB_PATH = os.getenv("HUB_SHOP_DB", "hub_shop.db")
 ADMIN_USER = os.getenv("ADMIN_USER", "admin")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
+ADMIN_TG_ID = int(os.getenv("ADMIN_TG_ID", "0") or "0")
 
-security = HTTPBasic()
+security = HTTPBasic(auto_error=False)
 router = APIRouter(prefix="/admin", tags=["hub_shop_admin"])
 
 
@@ -121,6 +125,50 @@ def init_db() -> None:
         )
 
 
+def verify_telegram_webapp_user(init_data: str) -> dict[str, Any] | None:
+    if not init_data or not BOT_TOKEN:
+        return None
+    pairs = dict(parse_qsl(init_data, keep_blank_values=True))
+    received_hash = pairs.pop("hash", "")
+    if not received_hash:
+        return None
+    data_check_string = "\n".join(f"{k}={v}" for k, v in sorted(pairs.items()))
+    secret_key = hmac.new(b"WebAppData", BOT_TOKEN.encode("utf-8"), hashlib.sha256).digest()
+    calculated_hash = hmac.new(
+        secret_key, data_check_string.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+    if not hmac.compare_digest(calculated_hash, received_hash):
+        return None
+    raw_user = pairs.get("user")
+    if not raw_user:
+        return None
+    try:
+        user_obj = json.loads(raw_user)
+        return user_obj if isinstance(user_obj, dict) else None
+    except Exception:
+        return None
+
+
+def is_tg_admin_user_id(user_id: int | None) -> bool:
+    return bool(ADMIN_TG_ID and user_id and int(user_id) == ADMIN_TG_ID)
+
+
+def resolve_webapp_admin(request: Request, init_data: str = "", tg_id: int | None = None) -> int | None:
+    if not ADMIN_TG_ID:
+        return None
+    verified = verify_telegram_webapp_user(init_data)
+    if verified and verified.get("id") is not None:
+        uid = int(verified["id"])
+        return uid if uid == ADMIN_TG_ID else None
+    # Фолбэк для прямого перехода/теста по tg_id из запроса, если initData пустой
+    if not init_data and tg_id is not None and int(tg_id) == ADMIN_TG_ID:
+        return int(tg_id)
+    header_tg = request.headers.get("x-tg-user-id", "").strip()
+    if not init_data and header_tg.isdigit() and int(header_tg) == ADMIN_TG_ID:
+        return int(header_tg)
+    return None
+
+
 def notify_user(user_id: int, text: str) -> None:
     if not BOT_TOKEN or user_id <= 0:
         return
@@ -139,11 +187,17 @@ def notify_user(user_id: int, text: str) -> None:
         pass
 
 
-def admin_dep(credentials: HTTPBasicCredentials = Depends(security)) -> str:
+def admin_dep(credentials: HTTPBasicCredentials | None = Depends(security)) -> str:
     if len(ADMIN_PASSWORD) < 8:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Set ADMIN_PASSWORD (>= 8 chars) in environment",
+        )
+    if not credentials:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Unauthorized",
+            headers={"WWW-Authenticate": "Basic"},
         )
     ok_user = secrets.compare_digest(credentials.username, ADMIN_USER)
     ok_pass = secrets.compare_digest(credentials.password, ADMIN_PASSWORD)
@@ -172,6 +226,36 @@ def _esc(val: Any) -> str:
 
 def _redir(msg: str) -> RedirectResponse:
     return RedirectResponse(url=f"/admin?m={quote(msg)}", status_code=status.HTTP_303_SEE_OTHER)
+
+
+def add_product_record(
+    category_id: int,
+    kind: str,
+    title: str,
+    variant: str,
+    price: int,
+    stock: int,
+) -> int:
+    clean_title = title.strip()
+    if not clean_title:
+        return 0
+    with tx() as conn:
+        cat_row = conn.execute("SELECT id FROM categories WHERE id=?", (category_id,)).fetchone()
+        valid_cat_id = int(cat_row["id"]) if cat_row else None
+        if valid_cat_id is None:
+            first_cat = conn.execute("SELECT id FROM categories ORDER BY sort_order, id LIMIT 1").fetchone()
+            valid_cat_id = int(first_cat["id"]) if first_cat else None
+    variants = [v.strip() for v in variant.split("|") if v.strip()] or [""]
+    with tx() as conn:
+        for v in variants:
+            conn.execute(
+                """
+                INSERT INTO products (category_id, title, kind, variant, price, stock, is_active)
+                VALUES (?, ?, ?, ?, ?, ?, 1)
+                """,
+                (valid_cat_id, clean_title, kind, v, max(0, int(price)), max(0, int(stock))),
+            )
+    return len(variants)
 
 
 CSS = """
@@ -416,20 +500,10 @@ def add_product(
     _: str = Depends(admin_dep),
 ) -> RedirectResponse:
     check_same_origin(request)
-    clean_title = title.strip()
-    if not clean_title:
+    added = add_product_record(category_id, kind, title, variant, price, stock)
+    if added <= 0:
         return _redir("Укажи название товара")
-    variants = [v.strip() for v in variant.split("|") if v.strip()] or [""]
-    with tx() as conn:
-        for v in variants:
-            conn.execute(
-                """
-                INSERT INTO products (category_id, title, kind, variant, price, stock, is_active)
-                VALUES (?, ?, ?, ?, ?, ?, 1)
-                """,
-                (category_id, clean_title, kind, v, max(0, price), max(0, stock)),
-            )
-    return _redir(f"Добавлено позиций: {len(variants)}")
+    return _redir(f"Добавлено позиций: {added}")
 
 
 @router.post("/product/stock")
