@@ -5,26 +5,32 @@ from contextlib import asynccontextmanager
 import html
 import logging
 import os
+from pathlib import Path
+from typing import Any
 from urllib.parse import quote
 
 from fastapi import FastAPI, Form, HTTPException, Request, status
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from hub_shop_admin import (
     ADMIN_TG_ID,
+    add_category_record,
     add_product_record,
     init_db,
     is_tg_admin_user_id,
+    notify_manager,
     notify_user,
     rd,
     resolve_webapp_admin,
     router as hub_shop_router,
     tx,
+    verify_telegram_webapp_user,
 )
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("hub_shop")
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
+WEBAPP_HTML_PATH = Path(__file__).with_name("webapp.html")
 
 
 def _resolve_public_url(request: Request) -> str:
@@ -34,6 +40,16 @@ def _resolve_public_url(request: Request) -> str:
     scheme = request.headers.get("x-forwarded-proto") or request.url.scheme or "https"
     host = request.headers.get("host", "")
     return f"{scheme}://{host}" if host else ""
+
+
+def _build_shop_url() -> str:
+    base_url = (
+        os.getenv("PUBLIC_URL", "").strip()
+        or os.getenv("RAILWAY_PUBLIC_DOMAIN", "").strip()
+        or "hubshop-production.up.railway.app"
+    )
+    clean_base = base_url if base_url.startswith("http") else f"https://{base_url}"
+    return f"{clean_base.rstrip('/')}/shop"
 
 
 async def run_bot_polling() -> None:
@@ -51,17 +67,9 @@ async def run_bot_polling() -> None:
     bot = Bot(token=BOT_TOKEN)
     dp = Dispatcher()
 
-    def build_shop_url() -> str:
-        base_url = (
-            os.getenv("PUBLIC_URL", "").strip()
-            or os.getenv("RAILWAY_PUBLIC_DOMAIN", "").strip()
-            or "hubshop-production.up.railway.app"
-        )
-        clean_base = base_url if base_url.startswith("http") else f"https://{base_url}"
-        return f"{clean_base.rstrip('/')}/shop"
-
     @dp.message(CommandStart())
-    async def cmd_start(message: Message) -> None:
+    @dp.message(Command("catalog"))
+    async def cmd_catalog(message: Message) -> None:
         if message.from_user:
             with tx() as conn:
                 conn.execute(
@@ -79,31 +87,14 @@ async def run_bot_polling() -> None:
                     ),
                 )
 
-        shop_url = build_shop_url()
+        shop_url = _build_shop_url()
         reply_markup = InlineKeyboardMarkup(
             inline_keyboard=[
-                [InlineKeyboardButton(text="Открыть Hub Shop", web_app=WebAppInfo(url=shop_url))]
+                [InlineKeyboardButton(text="Открыть каталог HUB SHOP", web_app=WebAppInfo(url=shop_url))]
             ]
         )
         await message.answer(
-            "Hub Shop (18+) запущен.\nНажмите кнопку ниже, чтобы открыть каталог.",
-            reply_markup=reply_markup,
-        )
-
-    @dp.message(Command("admin"))
-    async def cmd_admin(message: Message) -> None:
-        uid = message.from_user.id if message.from_user else 0
-        if not is_tg_admin_user_id(uid):
-            await message.answer("Доступ запрещён.")
-            return
-        shop_url = build_shop_url()
-        reply_markup = InlineKeyboardMarkup(
-            inline_keyboard=[
-                [InlineKeyboardButton(text="Открыть Web App админку", web_app=WebAppInfo(url=shop_url))]
-            ]
-        )
-        await message.answer(
-            f"Админ-режим активен для ID {uid}. Откройте Web App по кнопке ниже:",
+            "Каталог HUB SHOP — выберите категорию и товары внутри витрины.",
             reply_markup=reply_markup,
         )
 
@@ -130,7 +121,7 @@ async def lifespan(_: FastAPI):
             await asyncio.gather(bot_task, return_exceptions=True)
 
 
-app = FastAPI(title="Hub Shop", lifespan=lifespan)
+app = FastAPI(title="HUB SHOP", lifespan=lifespan)
 app.include_router(hub_shop_router)
 
 
@@ -151,175 +142,230 @@ def health() -> dict:
     }
 
 
-@app.get("/shop", response_class=HTMLResponse)
-def shop_page(
-    request: Request,
-    msg: str = "",
-    init_data: str = "",
-    tg_id: int | None = None,
-) -> HTMLResponse:
+@app.get("/api/catalog")
+def api_catalog(request: Request) -> JSONResponse:
     init_db()
-    admin_uid = resolve_webapp_admin(request, init_data=init_data, tg_id=tg_id)
-    is_admin = admin_uid is not None
+    init_data = request.headers.get("x-init-data", "")
+    tg_user = verify_telegram_webapp_user(init_data)
+    uid = int(tg_user["id"]) if tg_user and tg_user.get("id") is not None else 0
+    is_admin = is_tg_admin_user_id(uid)
 
     with rd() as conn:
-        products = conn.execute(
-            "SELECT * FROM products WHERE is_active=1 AND stock > 0 ORDER BY id DESC"
-        ).fetchall()
-        categories = conn.execute("SELECT * FROM categories ORDER BY sort_order, id").fetchall()
+        categories = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT id, name, icon, sort_order FROM categories WHERE is_active=1 ORDER BY sort_order, id"
+            ).fetchall()
+        ]
+        products = [
+            dict(r)
+            for r in conn.execute(
+                """
+                SELECT p.id, p.category_id, c.name AS category_name, c.icon AS category_icon,
+                       p.title, p.description, p.kind, p.variant, p.icon, p.badge,
+                       p.image_url, p.old_price, p.price, p.stock
+                FROM products p
+                LEFT JOIN categories c ON c.id = p.category_id
+                WHERE p.is_active=1
+                ORDER BY p.id DESC
+                """
+            ).fetchall()
+        ]
         cfg = {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM settings").fetchall()}
-        all_products = conn.execute("SELECT * FROM products ORDER BY id DESC").fetchall() if is_admin else []
-        recent_orders = conn.execute("SELECT * FROM orders ORDER BY id DESC LIMIT 20").fetchall() if is_admin else []
 
-    rows = []
-    for p in products:
-        title_e = html.escape(str(p["title"]))
-        var_e = html.escape(str(p["variant"] or ""))
-        kind_e = html.escape(str(p["kind"]))
-        rows.append(
-            f"""
-            <div class="item">
-              <div><b>{title_e}</b> <span class="muted">[{kind_e}]</span></div>
-              <div class="muted">{var_e} · В наличии: {p['stock']} шт.</div>
-              <form method="post" action="/shop/order" class="row" style="margin-top:8px">
-                <input type="hidden" name="product_id" value="{p['id']}">
-                <input type="number" class="tg-uid-input" name="user_id" placeholder="Ваш Telegram ID" required style="width:145px">
-                <input type="number" name="qty" value="1" min="1" max="{p['stock']}" style="width:65px">
-                <select name="delivery_type">
-                  <option value="pickup">Самовывоз</option>
-                  <option value="delivery">Доставка</option>
-                </select>
-                <button type="submit">Заказать · {p['price']}</button>
-              </form>
-            </div>
-            """
-        )
-
-    admin_panel_html = ""
-    if is_admin:
-        cat_opts = "".join(
-            f'<option value="{c["id"]}">{html.escape(str(c["name"]))}</option>' for c in categories
-        )
-        admin_prod_rows = "".join(
-            f"""
-            <tr>
-              <td>#{p['id']}</td>
-              <td><b>{html.escape(str(p['title']))}</b> <span class="muted">({html.escape(str(p['variant'] or ''))})</span></td>
-              <td>{p['price']}</td>
-              <td><b>{p['stock']}</b> шт.</td>
-              <td>
-                <form method="post" action="/shop/admin/stock" class="row" style="display:inline">
-                  <input type="hidden" name="init_data" class="init-data-field" value="{html.escape(init_data)}">
-                  <input type="hidden" name="tg_id" value="{admin_uid}">
-                  <input type="hidden" name="product_id" value="{p['id']}">
-                  <input type="number" name="delta" value="5" style="width:65px">
-                  <button type="submit" class="secondary">+/-</button>
-                </form>
-              </td>
-            </tr>
-            """
-            for p in all_products
-        )
-        order_list_html = "".join(
-            f"<div class='muted'>#{o['id']} · UID {o['user_id']} · {html.escape(str(o['item_title']))} × {o['qty']} · {o['total_price']} · <b>{html.escape(str(o['status']))}</b></div>"
-            for o in recent_orders
-        ) or "<div class='muted'>Заказов пока нет</div>"
-
-        admin_panel_html = f"""
-        <div class="admin-box">
-          <h2>Админ-панель (Telegram ID: {admin_uid})</h2>
-          <form method="post" action="/shop/admin/product/add" class="row" style="margin-bottom:12px">
-            <input type="hidden" name="init_data" class="init-data-field" value="{html.escape(init_data)}">
-            <input type="hidden" name="tg_id" value="{admin_uid}">
-            <select name="category_id">{cat_opts}</select>
-            <select name="kind">
-              <option value="liquid">Жидкость</option>
-              <option value="pod">POD-система</option>
-              <option value="vape">Вейп / Мод</option>
-              <option value="coil">Испаритель / Картридж</option>
-            </select>
-            <input type="text" name="title" placeholder="Название (например, Chaser Lux)" required>
-            <input type="text" name="variant" placeholder="Варианты через | : 20mg Мята | 50mg Яблоко">
-            <input type="number" name="price" placeholder="Цена" min="0" required style="width:90px">
-            <input type="number" name="stock" placeholder="Остаток" value="10" min="0" style="width:85px">
-            <button type="submit">Добавить товар</button>
-          </form>
-
-          <table>
-            <thead>
-              <tr><th>ID</th><th>Товар</th><th>Цена</th><th>Сток</th><th>Склад</th></tr>
-            </thead>
-            <tbody>{admin_prod_rows or '<tr><td colspan="5" class="muted">Товаров нет</td></tr>'}</tbody>
-          </table>
-
-          <h3 style="margin:14px 0 6px;font-size:14px;">Последние заказы</h3>
-          {order_list_html}
-        </div>
-        """
-
-    notice = f'<div class="ok">{html.escape(msg)}</div>' if msg else ""
-    contact = html.escape(cfg.get("manager_contact", "@manager"))
-    note = html.escape(cfg.get("shop_note", ""))
-
-    return HTMLResponse(
-        f"""<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hub Shop</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    body {{ font-family: system-ui, sans-serif; margin: 0; background: #0f1115; color: #e6e8ee; }}
-    .wrap {{ max-width: 820px; margin: 0 auto; padding: 16px; }}
-    .item {{ background: #171a21; border: 1px solid #262b36; border-radius: 10px; padding: 12px; margin-bottom: 10px; }}
-    .admin-box {{ background: #141923; border: 1px solid #2d436b; border-radius: 10px; padding: 14px; margin-bottom: 16px; }}
-    .row {{ display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }}
-    input, select, button {{ background: #0f1115; color: #fff; border: 1px solid #303746; border-radius: 7px; padding: 7px 10px; font-size: 13px; }}
-    button {{ background: #2563eb; border-color: #2563eb; font-weight: 600; cursor: pointer; }}
-    button.secondary {{ background: #232834; border-color: #343c4d; }}
-    table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
-    th, td {{ text-align: left; padding: 6px; border-bottom: 1px solid #232834; }}
-    .muted {{ color: #9aa2b2; font-size: 12px; }}
-    .ok {{ background: #173326; border: 1px solid #2b6e4e; color: #b7f0d2; padding: 10px; border-radius: 8px; margin-bottom: 12px; }}
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <h1>Hub Shop (18+)</h1>
-    <div class="muted">{note} · Менеджер: {contact}</div>
-    <br>
-    {notice}
-    {admin_panel_html}
-    {''.join(rows) or '<div class="item">Товаров в наличии пока нет.</div>'}
-  </div>
-  <script>
-    (function() {{
-      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-      if (!tg) return;
-      tg.ready();
-      const initData = tg.initData || "";
-      const user = tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-      if (user && user.id) {{
-        document.querySelectorAll(".tg-uid-input").forEach(el => {{
-          if (!el.value) el.value = String(user.id);
-        }});
-      }}
-      document.querySelectorAll(".init-data-field").forEach(el => {{
-        if (initData) el.value = initData;
-      }});
-      const params = new URLSearchParams(window.location.search);
-      if (initData && !params.get("init_data")) {{
-        const nextUrl = new URL(window.location.href);
-        nextUrl.searchParams.set("init_data", initData);
-        window.location.replace(nextUrl.toString());
-      }}
-    }})();
-  </script>
-</body>
-</html>
-"""
+    return JSONResponse(
+        {
+            "categories": categories,
+            "products": products,
+            "is_admin": is_admin,
+            "manager_contact": cfg.get("manager_contact", "@manager"),
+            "shop_note": cfg.get("shop_note", ""),
+        }
     )
+
+
+def _extract_user_meta(request: Request, payload: dict[str, Any] | None = None) -> tuple[int, str, str]:
+    init_data = request.headers.get("x-init-data", "")
+    if not init_data and payload:
+        init_data = str(payload.get("init_data") or "")
+    tg_user = verify_telegram_webapp_user(init_data)
+    if tg_user and tg_user.get("id") is not None:
+        uid = int(tg_user["id"])
+        uname = str(tg_user.get("username") or "")
+        first = str(tg_user.get("first_name") or "")
+        last = str(tg_user.get("last_name") or "")
+        full_name = f"{first} {last}".strip()
+        return uid, uname, full_name
+
+    raw_uid = 0
+    if payload and payload.get("user_id"):
+        try:
+            raw_uid = int(payload["user_id"])
+        except Exception:
+            raw_uid = 0
+    if not raw_uid:
+        header_uid = request.headers.get("x-tg-user-id", "").strip()
+        if header_uid.isdigit():
+            raw_uid = int(header_uid)
+    return raw_uid, "", ""
+
+
+@app.post("/api/order")
+async def api_create_order(request: Request) -> JSONResponse:
+    init_db()
+    try:
+        data = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON")
+
+    items = data.get("items") or []
+    note = str(data.get("note") or "").strip()
+    delivery_type = "delivery" if data.get("delivery_type") == "delivery" else "pickup"
+    uid, uname, full_name = _extract_user_meta(request, data)
+
+    if not items or not isinstance(items, list):
+        raise HTTPException(status_code=400, detail="Empty items")
+
+    created_orders: list[dict[str, Any]] = []
+    with tx() as conn:
+        for raw_item in items:
+            pid = int(raw_item.get("id") or 0)
+            qty = max(1, int(raw_item.get("qty") or 1))
+            prod = conn.execute(
+                """
+                SELECT p.*, c.name AS cat_name
+                FROM products p
+                LEFT JOIN categories c ON c.id = p.category_id
+                WHERE p.id=? AND p.is_active=1
+                """,
+                (pid,),
+            ).fetchone()
+            if not prod:
+                raise HTTPException(status_code=404, detail=f"Product {pid} not found")
+            if int(prod["stock"]) < qty:
+                raise HTTPException(status_code=400, detail=f"Not enough stock for {prod['title']}")
+
+            new_stock = int(prod["stock"]) - qty
+            total_price = int(prod["price"]) * qty
+            cat_name = str(prod["cat_name"] or "Каталог")
+
+            conn.execute("UPDATE products SET stock=? WHERE id=?", (new_stock, pid))
+            cur = conn.execute(
+                """
+                INSERT INTO orders (
+                    user_id, username, full_name, category_name,
+                    product_id, item_title, variant, qty, total_price, delivery_type, status, note
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?)
+                """,
+                (
+                    uid,
+                    uname,
+                    full_name,
+                    cat_name,
+                    pid,
+                    str(prod["title"]),
+                    str(prod["variant"] or ""),
+                    qty,
+                    total_price,
+                    delivery_type,
+                    note,
+                ),
+            )
+            created_orders.append(
+                {
+                    "order_id": cur.lastrowid,
+                    "title": str(prod["title"]),
+                    "variant": str(prod["variant"] or ""),
+                    "category_name": cat_name,
+                    "qty": qty,
+                    "total_price": total_price,
+                }
+            )
+
+    who = f"@{uname}" if uname else (full_name or (f"ID {uid}" if uid else "Покупатель"))
+    lines_mgr = [
+        "🛒 <b>Новый заказ в HUB SHOP</b>",
+        f"Заказчик: <b>{html.escape(who)}</b>" + (f" (<code>{uid}</code>)" if uid else ""),
+        f"Получение: <b>{'Доставка' if delivery_type == 'delivery' else 'Самовывоз'}</b>",
+        "",
+        "<b>Выбранные товары:</b>",
+    ]
+    total_all = 0
+    for item in created_orders:
+        total_all += int(item["total_price"])
+        var_str = f" ({html.escape(item['variant'])})" if item["variant"] else ""
+        lines_mgr.append(
+            f"• <b>{html.escape(item['title'])}</b>{var_str} — <b>{item['qty']} шт.</b> "
+            f"[{html.escape(item['category_name'])}] · {item['total_price']}"
+        )
+    lines_mgr.append(f"\nИтого: <b>{total_all}</b>")
+    if note:
+        lines_mgr.append(f"Комментарий: {html.escape(note)}")
+    if uid:
+        lines_mgr.append(f"<a href='tg://user?id={uid}'>Написать заказчику</a>")
+
+    notify_manager("\n".join(lines_mgr))
+
+    if uid:
+        titles_user = ", ".join(
+            f"{html.escape(x['title'])} ×{x['qty']}" for x in created_orders
+        )
+        notify_user(
+            uid,
+            f"✅ Заказ оформлен!\nТовары: <b>{titles_user}</b>\nСумма: <b>{total_all}</b>\n"
+            f"Сообщение с вашим заказом передано менеджеру.",
+        )
+
+    return JSONResponse({"ok": True, "orders": created_orders, "total": total_all})
+
+
+@app.post("/api/admin/category")
+async def api_admin_add_category(request: Request) -> JSONResponse:
+    init_data = request.headers.get("x-init-data", "")
+    uid, _, _ = _extract_user_meta(request, None)
+    if resolve_webapp_admin(request, init_data=init_data, tg_id=uid or None) is None:
+        raise HTTPException(status_code=403, detail="Admin access denied")
+    data = await request.json()
+    name = str(data.get("name") or "").strip()
+    icon = str(data.get("icon") or "📁").strip()
+    sort_order = int(data.get("sort_order") or 10)
+    if not add_category_record(name, icon=icon, sort_order=sort_order):
+        raise HTTPException(status_code=400, detail="Category name required")
+    return JSONResponse({"ok": True})
+
+
+@app.post("/api/admin/product")
+async def api_admin_add_product(request: Request) -> JSONResponse:
+    init_data = request.headers.get("x-init-data", "")
+    uid, _, _ = _extract_user_meta(request, None)
+    if resolve_webapp_admin(request, init_data=init_data, tg_id=uid or None) is None:
+        raise HTTPException(status_code=403, detail="Admin access denied")
+    data = await request.json()
+    added = add_product_record(
+        category_id=int(data.get("category_id") or 0),
+        kind=str(data.get("kind") or "item"),
+        title=str(data.get("title") or ""),
+        variant=str(data.get("variant") or ""),
+        price=int(data.get("price") or 0),
+        old_price=int(data.get("old_price") or 0),
+        stock=int(data.get("stock") or 10),
+        icon=str(data.get("icon") or "📦"),
+        badge=str(data.get("badge") or ""),
+        image_url=str(data.get("image_url") or ""),
+        description=str(data.get("description") or ""),
+    )
+    if added <= 0:
+        raise HTTPException(status_code=400, detail="Product title required")
+    return JSONResponse({"ok": True, "added": added})
+
+
+@app.get("/shop", response_class=HTMLResponse)
+def shop_page(request: Request) -> HTMLResponse:
+    init_db()
+    if WEBAPP_HTML_PATH.exists():
+        return HTMLResponse(content=WEBAPP_HTML_PATH.read_text(encoding="utf-8"))
+    return HTMLResponse(content="<h3>webapp.html not found</h3>", status_code=404)
 
 
 def _require_webapp_admin(request: Request, init_data: str, tg_id: int | None) -> int:
@@ -329,22 +375,55 @@ def _require_webapp_admin(request: Request, init_data: str, tg_id: int | None) -
     return uid
 
 
-@app.post("/shop/admin/product/add")
-def webapp_add_product(
+@app.post("/shop/admin/category/add")
+def webapp_add_category(
     request: Request,
-    category_id: int = Form(...),
-    kind: str = Form("liquid"),
-    title: str = Form(...),
-    variant: str = Form(""),
-    price: int = Form(...),
-    stock: int = Form(0),
+    name: str = Form(...),
+    icon: str = Form("📁"),
+    sort_order: int = Form(10),
     init_data: str = Form(""),
     tg_id: int | None = Form(None),
 ) -> RedirectResponse:
     uid = _require_webapp_admin(request, init_data=init_data, tg_id=tg_id)
-    added = add_product_record(category_id, kind, title, variant, price, stock)
+    ok = add_category_record(name, icon=icon, sort_order=sort_order)
     q_init = quote(init_data)
-    q_msg = quote(f"Добавлено позиций: {added}" if added > 0 else "Укажите название товара")
+    q_msg = quote(f"Категория «{name.strip()}» добавлена" if ok else "Укажите название категории")
+    return RedirectResponse(url=f"/shop?tg_id={uid}&init_data={q_init}&msg={q_msg}", status_code=303)
+
+
+@app.post("/shop/admin/product/add")
+def webapp_add_product(
+    request: Request,
+    category_id: int = Form(...),
+    kind: str = Form("item"),
+    title: str = Form(...),
+    variant: str = Form(""),
+    price: int = Form(...),
+    old_price: int = Form(0),
+    stock: int = Form(10),
+    icon: str = Form("📦"),
+    badge: str = Form(""),
+    image_url: str = Form(""),
+    description: str = Form(""),
+    init_data: str = Form(""),
+    tg_id: int | None = Form(None),
+) -> RedirectResponse:
+    uid = _require_webapp_admin(request, init_data=init_data, tg_id=tg_id)
+    added = add_product_record(
+        category_id=category_id,
+        kind=kind,
+        title=title,
+        variant=variant,
+        price=price,
+        old_price=old_price,
+        stock=stock,
+        icon=icon,
+        badge=badge,
+        image_url=image_url,
+        description=description,
+    )
+    q_init = quote(init_data)
+    q_msg = quote(f"Добавлено товаров: {added}" if added > 0 else "Укажите название товара")
     return RedirectResponse(url=f"/shop?tg_id={uid}&init_data={q_init}&msg={q_msg}", status_code=303)
 
 
@@ -367,32 +446,3 @@ def webapp_change_stock(
         url=f"/shop?tg_id={uid}&init_data={q_init}&msg={quote('Остаток обновлён')}",
         status_code=303,
     )
-
-
-@app.post("/shop/order")
-def create_order(
-    product_id: int = Form(...),
-    user_id: int = Form(...),
-    qty: int = Form(1),
-    delivery_type: str = Form("pickup"),
-) -> RedirectResponse:
-    qty = max(1, qty)
-    delivery = delivery_type if delivery_type in {"pickup", "delivery"} else "pickup"
-    with tx() as conn:
-        prod = conn.execute("SELECT * FROM products WHERE id=? AND is_active=1", (product_id,)).fetchone()
-        if not prod or int(prod["stock"]) < qty:
-            return RedirectResponse(url="/shop?msg=Недостаточно+товара+в+наличии", status_code=303)
-        total_price = int(prod["price"]) * qty
-        new_stock = int(prod["stock"]) - qty
-        conn.execute("UPDATE products SET stock=? WHERE id=?", (new_stock, product_id))
-        cur = conn.execute(
-            """
-            INSERT INTO orders (user_id, product_id, item_title, variant, qty, total_price, delivery_type, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, 'new')
-            """,
-            (user_id, product_id, prod["title"], prod["variant"], qty, total_price, delivery),
-        )
-        order_id = cur.lastrowid
-
-    notify_user(user_id, f"Заказ #{order_id} оформлен: {prod['title']} ({prod['variant']}) × {qty} = {total_price}.")
-    return RedirectResponse(url=f"/shop?msg=Заказ+%23{order_id}+создан", status_code=303)
