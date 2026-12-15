@@ -34,7 +34,6 @@
     padding-bottom: 96px;
   }
 
-
   @keyframes pulseRing {
     0% { transform: scale(0.75); opacity: 0.9; }
     100% { transform: scale(1.65); opacity: 0; }
@@ -53,38 +52,6 @@
     margin-top: 10px;
     animation: cardIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     overflow: hidden;
-  }
-
-  .success-badge-wrap {
-    position: relative;
-    width: 74px;
-    height: 74px;
-    margin: 0 auto 14px;
-    display: grid;
-    place-items: center;
-  }
-
-  .success-pulse {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(0, 229, 255, 0.45), rgba(255, 42, 133, 0.25), transparent 72%);
-    animation: pulseRing 1.6s ease-out infinite;
-  }
-
-  .success-check {
-    position: relative;
-    z-index: 1;
-    width: 64px;
-    height: 64px;
-    border-radius: 22px;
-    background: linear-gradient(135deg, var(--cyan), var(--indigo), var(--purple), var(--pink));
-    background-size: 240% 240%;
-    animation: iridFlow 4s ease infinite, checkPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    display: grid;
-    place-items: center;
-    font-size: 30px;
-    box-shadow: 0 10px 26px rgba(0, 229, 255, 0.35);
   }
 
   .order-success-title {
@@ -116,7 +83,6 @@
     gap: 10px;
     padding: 4px 0;
   }
-
 
   .pixel-morph-stage {
     position: relative;
@@ -168,7 +134,6 @@
     pointer-events: none;
   }
 
-  /* Переливающийся жидкий фон в цветах аватара HUB SHOP */
   .aurora {
     position: fixed;
     inset: 0;
@@ -930,7 +895,7 @@
     const sel = document.getElementById('newProdCat');
     if (!sel) return;
     sel.innerHTML = state.categories.map(c =>
-      `<option value="${c.id}">${esc(c.icon || '📁')} ${esc(c.name)}</option>`
+      `<option value="${c.id}">${esc(c.name)}</option>`
     ).join('');
   }
 
@@ -943,7 +908,11 @@
     document.getElementById('nav-cart').classList.toggle('active', tab === 'cart');
     document.getElementById('nav-admin').classList.toggle('active', tab === 'admin');
 
-    if (tab === 'cart') { stopOrderPixelMorph(); document.getElementById('orderSuccessBox').style.display = 'none'; renderCart(); }
+    if (tab === 'cart') {
+      stopOrderPixelMorph();
+      document.getElementById('orderSuccessBox').style.display = 'none';
+      renderCart();
+    }
     if (tab === 'admin') fillAdminCategories();
   }
 
@@ -1132,66 +1101,64 @@
   }
 
   function sampleLogoPoints(w, h, step) {
+    const iw = Math.round(w);
+    const ih = Math.round(h);
+    const ist = Math.max(2, Math.round(step));
     const off = document.createElement("canvas");
-    off.width = w;
-    off.height = h;
+    off.width = iw;
+    off.height = ih;
     const octx = off.getContext("2d");
-    octx.clearRect(0, 0, w, h);
+    octx.clearRect(0, 0, iw, ih);
 
-    const cx = w * 0.5;
-    const cy = h * 0.49;
-    const r = Math.min(w, h) * 0.24;
+    const cx = iw * 0.5;
+    const cy = ih * 0.48;
+    const r = Math.min(iw, ih) * 0.25;
 
     octx.save();
     octx.translate(cx, cy);
 
     octx.strokeStyle = "#ffffff";
-    octx.lineWidth = Math.max(8, Math.min(w, h) * 0.055);
+    octx.lineWidth = Math.max(10, Math.min(iw, ih) * 0.062);
     octx.lineCap = "round";
     octx.beginPath();
-    octx.arc(0, -r * 0.12, r * 0.95, Math.PI * 1.12, Math.PI * 1.88, false);
+    octx.arc(0, -r * 0.1, r * 0.96, Math.PI * 1.12, Math.PI * 1.88, false);
     octx.stroke();
 
-    octx.fillStyle = "#f3a8e8";
+    octx.fillStyle = "#f5b0ea";
     octx.beginPath();
-    octx.moveTo(0, -r * 0.45);
-    octx.lineTo(r * 0.36, 0);
-    octx.lineTo(0, r * 0.45);
-    octx.lineTo(-r * 0.36, 0);
+    octx.moveTo(0, -r * 0.48);
+    octx.lineTo(r * 0.38, 0);
+    octx.lineTo(0, r * 0.48);
+    octx.lineTo(-r * 0.38, 0);
     octx.closePath();
     octx.fill();
 
-    const grad = octx.createLinearGradient(-r * 0.4, r * 0.2, r * 0.8, r * 1.15);
-    grad.addColorStop(0, "#f5b0ea");
-    grad.addColorStop(0.55, "#d884d8");
-    grad.addColorStop(1, "#9c6ade");
-    octx.fillStyle = grad;
+    octx.fillStyle = "#d884d8";
     octx.beginPath();
-    octx.moveTo(-r * 0.18, r * 0.25);
-    octx.quadraticCurveTo(r * 0.45, r * 0.45, r * 0.72, r * 1.05);
-    octx.quadraticCurveTo(r * 0.25, r * 0.88, -r * 0.12, r * 0.52);
+    octx.moveTo(-r * 0.2, r * 0.24);
+    octx.quadraticCurveTo(r * 0.48, r * 0.45, r * 0.74, r * 1.06);
+    octx.quadraticCurveTo(r * 0.24, r * 0.9, -r * 0.14, r * 0.54);
     octx.closePath();
     octx.fill();
 
     octx.restore();
 
-    const img = octx.getImageData(0, 0, w, h).data;
+    const img = octx.getImageData(0, 0, iw, ih).data;
     const pts = [];
-    for (let y = step; y < h - step; y += step) {
-      for (let x = step; x < w - step; x += step) {
-        const idx = (y * w + x) * 4;
-        const a = img[idx + 3];
-        if (a > 70) {
+    for (let y = ist; y < ih - ist; y += ist) {
+      for (let x = ist; x < iw - ist; x += ist) {
+        const idx = (y * iw + x) * 4;
+        if (img[idx + 3] > 60) {
           const rCol = img[idx];
           const gCol = img[idx + 1];
           const bCol = img[idx + 2];
-          const jx = x + (Math.random() - 0.5) * (step * 0.65);
-          const jy = y + (Math.random() - 0.5) * (step * 0.65);
-          const isPink = bCol > rCol - 15 || gCol < 210;
+          const jx = x + (Math.random() - 0.5) * (ist * 0.5);
+          const jy = y + (Math.random() - 0.5) * (ist * 0.5);
+          const isPink = gCol < 215;
           pts.push({
             x: jx,
             y: jy,
-            color: isPink ? `rgb(${rCol}, ${gCol}, ${bCol})` : "rgba(236, 240, 248, 0.94)",
+            color: isPink ? `rgb(${rCol}, ${gCol}, ${bCol})` : "rgba(240, 244, 252, 0.96)",
           });
         }
       }
@@ -1200,41 +1167,44 @@
   }
 
   function sampleManagerHandlePoints(managerHandle, w, h, step) {
+    const iw = Math.round(w);
+    const ih = Math.round(h);
+    const ist = Math.max(2, Math.round(step));
     const clean = (managerHandle || "@manager").trim() || "@manager";
     const text = clean.startsWith("@") ? clean : `@${clean}`;
 
     const off = document.createElement("canvas");
-    off.width = w;
-    off.height = h;
+    off.width = iw;
+    off.height = ih;
     const octx = off.getContext("2d");
-    octx.clearRect(0, 0, w, h);
+    octx.clearRect(0, 0, iw, ih);
 
-    let fontSize = Math.floor(Math.min(w, h) * 0.22);
-    octx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif`;
-    const maxWidth = w * 0.86;
-    while (fontSize > 11 && octx.measureText(text).width > maxWidth) {
+    let fontSize = Math.floor(Math.min(iw, ih) * 0.22);
+    octx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Display", Arial, sans-serif`;
+    const maxWidth = iw * 0.86;
+    while (fontSize > 12 && octx.measureText(text).width > maxWidth) {
       fontSize -= 1;
-      octx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif`;
+      octx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Display", Arial, sans-serif`;
     }
 
     octx.textAlign = "center";
     octx.textBaseline = "middle";
     octx.fillStyle = "#ffffff";
-    octx.fillText(text, w * 0.5, h * 0.5);
+    octx.fillText(text, iw * 0.5, ih * 0.5);
 
-    const img = octx.getImageData(0, 0, w, h).data;
+    const img = octx.getImageData(0, 0, iw, ih).data;
     const pts = [];
-    for (let y = step; y < h - step; y += step) {
-      for (let x = step; x < w - step; x += step) {
-        const idx = (y * w + x) * 4;
-        if (img[idx + 3] > 80) {
-          const jx = x + (Math.random() - 0.5) * (step * 0.55);
-          const jy = y + (Math.random() - 0.5) * (step * 0.55);
-          const isAccent = x > w * 0.56;
+    for (let y = ist; y < ih - ist; y += ist) {
+      for (let x = ist; x < iw - ist; x += ist) {
+        const idx = (y * iw + x) * 4;
+        if (img[idx + 3] > 60) {
+          const jx = x + (Math.random() - 0.5) * (ist * 0.45);
+          const jy = y + (Math.random() - 0.5) * (ist * 0.45);
+          const isAccent = x > iw * 0.55;
           pts.push({
             x: jx,
             y: jy,
-            color: isAccent ? "rgba(236, 152, 224, 0.95)" : "rgba(241, 245, 249, 0.95)",
+            color: isAccent ? "rgba(238, 154, 226, 0.96)" : "rgba(244, 247, 252, 0.96)",
           });
         }
       }
@@ -1249,35 +1219,31 @@
     if (!canvas) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = canvas.clientWidth || 264;
-    const h = canvas.clientHeight || 264;
-    canvas.width = Math.floor(w * dpr);
-    canvas.height = Math.floor(h * dpr);
+    const w = Math.round(canvas.clientWidth || 264);
+    const h = Math.round(canvas.clientHeight || 264);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const step = 4.2;
+    const step = 4;
     const logoPts = sampleLogoPoints(w, h, step);
     const handlePts = sampleManagerHandlePoints(managerHandle, w, h, step);
-    const count = Math.max(logoPts.length, handlePts.length, 260);
+    const count = Math.max(logoPts.length, handlePts.length, 320);
 
     const particles = Array.from({ length: count }, (_, i) => {
-      const lp = logoPts[i % Math.max(1, logoPts.length)] || {
-        x: w * 0.5,
-        y: h * 0.5,
-        color: "rgba(241, 245, 249, 0.92)",
-      };
-      const hp = handlePts[i % Math.max(1, handlePts.length)] || {
-        x: w * 0.5,
-        y: h * 0.5,
-        color: "rgba(236, 152, 224, 0.95)",
-      };
+      const lp = logoPts.length
+        ? logoPts[i % logoPts.length]
+        : { x: w * 0.5, y: h * 0.5, color: "rgba(241, 245, 249, 0.92)" };
+      const hp = handlePts.length
+        ? handlePts[i % handlePts.length]
+        : { x: w * 0.5, y: h * 0.5, color: "rgba(236, 152, 224, 0.95)" };
 
       const angle = Math.random() * Math.PI * 2;
       const rad = 18 + Math.random() * (Math.min(w, h) * 0.44);
       const sx = w * 0.5 + Math.cos(angle) * rad;
       const sy = h * 0.5 + Math.sin(angle) * rad;
-      const isPinkParticle = Math.random() < 0.24;
+      const isPinkParticle = Math.random() < 0.25;
 
       return {
         x: sx,
@@ -1295,8 +1261,8 @@
         driftAngle: angle,
         driftRadius: rad,
         driftSpeed: (0.004 + Math.random() * 0.008) * (i % 2 === 0 ? 1 : -1),
-        size: 1.5 + Math.random() * 1.6,
-        scatterColor: isPinkParticle ? "rgba(226, 148, 218, 0.78)" : "rgba(215, 222, 232, 0.65)",
+        size: 1.8 + Math.random() * 1.4,
+        scatterColor: isPinkParticle ? "rgba(226, 148, 218, 0.82)" : "rgba(220, 226, 236, 0.72)",
         stagger: (i % 35) * 0.012,
       };
     });
