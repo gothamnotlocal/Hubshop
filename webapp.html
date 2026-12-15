@@ -34,6 +34,7 @@
     padding-bottom: 96px;
   }
 
+
   @keyframes pulseRing {
     0% { transform: scale(0.75); opacity: 0.9; }
     100% { transform: scale(1.65); opacity: 0; }
@@ -116,14 +117,28 @@
     padding: 4px 0;
   }
 
+
   .pixel-morph-stage {
     position: relative;
-    width: 100%;
-    height: 124px;
-    margin: 2px auto 14px;
-    border-radius: 20px;
-    background: radial-gradient(circle at 50% 50%, rgba(0, 229, 255, 0.14), rgba(7, 11, 28, 0.75) 75%);
+    width: 264px;
+    height: 264px;
+    max-width: 100%;
+    margin: 4px auto 14px;
+    border-radius: 24px;
+    background:
+      conic-gradient(from 0deg at 50% 50%,
+        rgba(255, 255, 255, 0.055) 0deg,
+        rgba(255, 255, 255, 0.008) 45deg,
+        rgba(255, 255, 255, 0.05) 90deg,
+        rgba(255, 255, 255, 0.008) 135deg,
+        rgba(255, 255, 255, 0.055) 180deg,
+        rgba(255, 255, 255, 0.008) 225deg,
+        rgba(255, 255, 255, 0.05) 270deg,
+        rgba(255, 255, 255, 0.008) 315deg,
+        rgba(255, 255, 255, 0.055) 360deg),
+      radial-gradient(circle at 50% 50%, #24252a 0%, #121316 62%, #090a0c 100%);
     border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 0 38px rgba(0, 0, 0, 0.78), 0 12px 28px rgba(0, 0, 0, 0.5);
     overflow: hidden;
     display: grid;
     place-items: center;
@@ -137,16 +152,19 @@
 
   .pixel-phase-pill {
     position: absolute;
-    bottom: 8px;
-    right: 10px;
-    padding: 3px 9px;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 3px 12px;
     border-radius: 99px;
-    font-size: 10.5px;
-    font-weight: 700;
-    color: #e2e8f0;
-    background: rgba(5, 8, 22, 0.72);
-    border: 1px solid rgba(0, 229, 255, 0.35);
-    backdrop-filter: blur(8px);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    color: rgba(226, 232, 240, 0.78);
+    background: rgba(10, 11, 14, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(6px);
+    white-space: nowrap;
     pointer-events: none;
   }
 
@@ -833,8 +851,11 @@
     tg.setBackgroundColor('#040714');
   }
 
+  // >>> УКАЖИ ЗДЕСЬ ЮЗЕРНЕЙМ МЕНЕДЖЕРА (например: '@my_manager') <<<
+  const MANAGER_USERNAME = '@manager';
+
   const state = {
-    managerContact: '@manager',
+    managerContact: MANAGER_USERNAME,
     categories: [],
     products: [],
     isAdmin: false,
@@ -881,10 +902,10 @@
       if (data.shop_note) {
         document.getElementById('heroDesc').textContent = data.shop_note;
       }
-      if (data.manager_contact) {
-        state.managerContact = data.manager_contact;
-        document.getElementById('shopSubtitle').textContent = `Менеджер: ${data.manager_contact}`;
-      }
+      state.managerContact = (data.manager_contact && String(data.manager_contact).trim())
+        ? String(data.manager_contact).trim()
+        : MANAGER_USERNAME;
+      document.getElementById('shopSubtitle').textContent = `Менеджер: ${state.managerContact}`;
 
       const nav = document.getElementById('bottomNav');
       const adminBtn = document.getElementById('nav-admin');
@@ -928,9 +949,9 @@
 
   function renderCategories() {
     const bar = document.getElementById('catsBar');
-    const allBtn = `<button class="cat-chip ${state.activeCat === 'all' ? 'active' : ''}" onclick="setCat('all')">✨ Все категории</button>`;
+    const allBtn = `<button class="cat-chip ${state.activeCat === 'all' ? 'active' : ''}" onclick="setCat('all')">Все категории</button>`;
     const catBtns = state.categories.map(c =>
-      `<button class="cat-chip ${state.activeCat === c.id ? 'active' : ''}" onclick="setCat(${c.id})">${esc(c.icon || '📁')} ${esc(c.name)}</button>`
+      `<button class="cat-chip ${state.activeCat === c.id ? 'active' : ''}" onclick="setCat(${c.id})">${esc(c.name)}</button>`
     ).join('');
     bar.innerHTML = allBtn + catBtns;
   }
@@ -1110,54 +1131,110 @@
     }
   }
 
-  function buildPixelTargets(labelText, w, h, cols, rows, isAvatar) {
-    const off = document.createElement('canvas');
-    off.width = cols;
-    off.height = rows;
-    const octx = off.getContext('2d');
-    octx.clearRect(0, 0, cols, rows);
+  function sampleLogoPoints(w, h, step) {
+    const off = document.createElement("canvas");
+    off.width = w;
+    off.height = h;
+    const octx = off.getContext("2d");
+    octx.clearRect(0, 0, w, h);
 
-    if (isAvatar) {
-      const padX = Math.floor(cols * 0.34);
-      const padY = Math.max(2, Math.floor(rows * 0.14));
-      const boxW = cols - padX * 2;
-      const boxH = rows - padY * 2;
+    const cx = w * 0.5;
+    const cy = h * 0.49;
+    const r = Math.min(w, h) * 0.24;
 
-      octx.strokeStyle = '#ffffff';
-      octx.lineWidth = 2;
-      octx.strokeRect(padX + 0.5, padY + 0.5, Math.max(4, boxW - 1), Math.max(4, boxH - 1));
+    octx.save();
+    octx.translate(cx, cy);
 
-      octx.fillStyle = '#ffffff';
-      octx.font = `900 ${Math.max(8, Math.floor(boxH * 0.44))}px monospace`;
-      octx.textAlign = 'center';
-      octx.textBaseline = 'middle';
-      octx.fillText('HUB', cols / 2, rows * 0.39);
+    octx.strokeStyle = "#ffffff";
+    octx.lineWidth = Math.max(8, Math.min(w, h) * 0.055);
+    octx.lineCap = "round";
+    octx.beginPath();
+    octx.arc(0, -r * 0.12, r * 0.95, Math.PI * 1.12, Math.PI * 1.88, false);
+    octx.stroke();
 
-      octx.font = `700 ${Math.max(6, Math.floor(boxH * 0.24))}px monospace`;
-      octx.fillText('SHOP', cols / 2, rows * 0.69);
-    } else {
-      octx.fillStyle = '#ffffff';
-      const maxTextW = cols - 6;
-      let fontSize = Math.max(9, Math.floor(rows * 0.42));
-      octx.font = `800 ${fontSize}px monospace`;
-      while (fontSize > 7 && octx.measureText(labelText).width > maxTextW) {
-        fontSize -= 1;
-        octx.font = `800 ${fontSize}px monospace`;
+    octx.fillStyle = "#f3a8e8";
+    octx.beginPath();
+    octx.moveTo(0, -r * 0.45);
+    octx.lineTo(r * 0.36, 0);
+    octx.lineTo(0, r * 0.45);
+    octx.lineTo(-r * 0.36, 0);
+    octx.closePath();
+    octx.fill();
+
+    const grad = octx.createLinearGradient(-r * 0.4, r * 0.2, r * 0.8, r * 1.15);
+    grad.addColorStop(0, "#f5b0ea");
+    grad.addColorStop(0.55, "#d884d8");
+    grad.addColorStop(1, "#9c6ade");
+    octx.fillStyle = grad;
+    octx.beginPath();
+    octx.moveTo(-r * 0.18, r * 0.25);
+    octx.quadraticCurveTo(r * 0.45, r * 0.45, r * 0.72, r * 1.05);
+    octx.quadraticCurveTo(r * 0.25, r * 0.88, -r * 0.12, r * 0.52);
+    octx.closePath();
+    octx.fill();
+
+    octx.restore();
+
+    const img = octx.getImageData(0, 0, w, h).data;
+    const pts = [];
+    for (let y = step; y < h - step; y += step) {
+      for (let x = step; x < w - step; x += step) {
+        const idx = (y * w + x) * 4;
+        const a = img[idx + 3];
+        if (a > 70) {
+          const rCol = img[idx];
+          const gCol = img[idx + 1];
+          const bCol = img[idx + 2];
+          const jx = x + (Math.random() - 0.5) * (step * 0.65);
+          const jy = y + (Math.random() - 0.5) * (step * 0.65);
+          const isPink = bCol > rCol - 15 || gCol < 210;
+          pts.push({
+            x: jx,
+            y: jy,
+            color: isPink ? `rgb(${rCol}, ${gCol}, ${bCol})` : "rgba(236, 240, 248, 0.94)",
+          });
+        }
       }
-      octx.textAlign = 'center';
-      octx.textBaseline = 'middle';
-      octx.fillText(labelText, cols / 2, rows / 2 + 0.5);
+    }
+    return pts;
+  }
+
+  function sampleManagerHandlePoints(managerHandle, w, h, step) {
+    const clean = (managerHandle || "@manager").trim() || "@manager";
+    const text = clean.startsWith("@") ? clean : `@${clean}`;
+
+    const off = document.createElement("canvas");
+    off.width = w;
+    off.height = h;
+    const octx = off.getContext("2d");
+    octx.clearRect(0, 0, w, h);
+
+    let fontSize = Math.floor(Math.min(w, h) * 0.22);
+    octx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif`;
+    const maxWidth = w * 0.86;
+    while (fontSize > 11 && octx.measureText(text).width > maxWidth) {
+      fontSize -= 1;
+      octx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif`;
     }
 
-    const img = octx.getImageData(0, 0, cols, rows).data;
+    octx.textAlign = "center";
+    octx.textBaseline = "middle";
+    octx.fillStyle = "#ffffff";
+    octx.fillText(text, w * 0.5, h * 0.5);
+
+    const img = octx.getImageData(0, 0, w, h).data;
     const pts = [];
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const alpha = img[(r * cols + c) * 4 + 3];
-        if (alpha > 95) {
+    for (let y = step; y < h - step; y += step) {
+      for (let x = step; x < w - step; x += step) {
+        const idx = (y * w + x) * 4;
+        if (img[idx + 3] > 80) {
+          const jx = x + (Math.random() - 0.5) * (step * 0.55);
+          const jy = y + (Math.random() - 0.5) * (step * 0.55);
+          const isAccent = x > w * 0.56;
           pts.push({
-            x: (c + 0.5) * (w / cols),
-            y: (r + 0.5) * (h / rows),
+            x: jx,
+            y: jy,
+            color: isAccent ? "rgba(236, 152, 224, 0.95)" : "rgba(241, 245, 249, 0.95)",
           });
         }
       }
@@ -1167,117 +1244,162 @@
 
   function startOrderPixelMorph(managerHandle) {
     stopOrderPixelMorph();
-    const canvas = document.getElementById('orderPixelCanvas');
-    const phaseEl = document.getElementById('pixelPhaseLabel');
+    const canvas = document.getElementById("orderPixelCanvas");
+    const phaseEl = document.getElementById("pixelPhaseLabel");
     if (!canvas) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = canvas.clientWidth || 320;
-    const h = canvas.clientHeight || 124;
+    const w = canvas.clientWidth || 264;
+    const h = canvas.clientHeight || 264;
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(h * dpr);
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const cols = 64;
-    const rows = 24;
-    const pxW = Math.max(2.5, (w / cols) * 0.84);
-    const pxH = Math.max(2.5, (h / rows) * 0.84);
+    const step = 4.2;
+    const logoPts = sampleLogoPoints(w, h, step);
+    const handlePts = sampleManagerHandlePoints(managerHandle, w, h, step);
+    const count = Math.max(logoPts.length, handlePts.length, 260);
 
-    const cleanManager = (managerHandle || '@manager').trim() || '@manager';
-    const handleWithAt = cleanManager.startsWith('@') ? cleanManager : `@${cleanManager}`;
+    const particles = Array.from({ length: count }, (_, i) => {
+      const lp = logoPts[i % Math.max(1, logoPts.length)] || {
+        x: w * 0.5,
+        y: h * 0.5,
+        color: "rgba(241, 245, 249, 0.92)",
+      };
+      const hp = handlePts[i % Math.max(1, handlePts.length)] || {
+        x: w * 0.5,
+        y: h * 0.5,
+        color: "rgba(236, 152, 224, 0.95)",
+      };
 
-    const avatarPts = buildPixelTargets('HUB SHOP', w, h, cols, rows, true);
-    const managerPts = buildPixelTargets(handleWithAt, w, h, cols, rows, false);
-    const total = Math.max(avatarPts.length, managerPts.length, 48);
+      const angle = Math.random() * Math.PI * 2;
+      const rad = 18 + Math.random() * (Math.min(w, h) * 0.44);
+      const sx = w * 0.5 + Math.cos(angle) * rad;
+      const sy = h * 0.5 + Math.sin(angle) * rad;
+      const isPinkParticle = Math.random() < 0.24;
 
-    const palette = ['#00e5ff', '#6366f1', '#a855f7', '#ff2a85', '#38bdf8'];
-    const particles = Array.from({ length: total }, (_, idx) => {
-      const a = avatarPts[idx % Math.max(1, avatarPts.length)] || { x: w * 0.5, y: h * 0.5 };
-      const m = managerPts[idx % Math.max(1, managerPts.length)] || { x: w * 0.5, y: h * 0.5 };
       return {
-        x: Math.random() * w,
-        y: Math.random() * h,
-        sx: Math.random() * w,
-        sy: Math.random() * h,
-        ax: a.x,
-        ay: a.y,
-        mx: m.x,
-        my: m.y,
-        fromX: null,
-        fromY: null,
-        color: palette[idx % palette.length],
-        delay: (idx % 18) * 0.016,
+        x: sx,
+        y: sy,
+        sx,
+        sy,
+        lx: lp.x,
+        ly: lp.y,
+        lcolor: lp.color,
+        hx: hp.x,
+        hy: hp.y,
+        hcolor: hp.color,
+        fromX: sx,
+        fromY: sy,
+        driftAngle: angle,
+        driftRadius: rad,
+        driftSpeed: (0.004 + Math.random() * 0.008) * (i % 2 === 0 ? 1 : -1),
+        size: 1.5 + Math.random() * 1.6,
+        scatterColor: isPinkParticle ? "rgba(226, 148, 218, 0.78)" : "rgba(215, 222, 232, 0.65)",
+        stagger: (i % 35) * 0.012,
       };
     });
 
-    let mode = 'to_avatar';
+    let phase = "scatter";
     let phaseStart = performance.now();
 
-    function scheduleNextPhase(nextMode, ms) {
-      orderAnimTimer = setTimeout(() => {
-        mode = nextMode;
-        phaseStart = performance.now();
-        if (phaseEl) {
-          if (mode === 'to_avatar' || mode === 'hold_avatar') {
-            phaseEl.textContent = 'Аватарка: HUB SHOP';
-          } else {
-            phaseEl.textContent = `Менеджер: ${handleWithAt}`;
-          }
-        }
-        if (mode === 'hold_avatar') scheduleNextPhase('to_manager', 1250);
-        else if (mode === 'to_manager') scheduleNextPhase('hold_manager', 950);
-        else if (mode === 'hold_manager') scheduleNextPhase('to_avatar', 1800);
-      }, ms);
+    function syncFromCurrentPos() {
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].fromX = particles[i].x;
+        particles[i].fromY = particles[i].y;
+      }
     }
 
-    if (phaseEl) phaseEl.textContent = 'Сборка: HUB SHOP';
-    scheduleNextPhase('hold_avatar', 950);
+    function setPhase(nextPhase, durationMs, labelText) {
+      if (orderAnimTimer) clearTimeout(orderAnimTimer);
+      phase = nextPhase;
+      phaseStart = performance.now();
+      syncFromCurrentPos();
+      if (phaseEl && labelText) phaseEl.textContent = labelText;
 
-    function easeOutCubic(t) {
-      return 1 - Math.pow(1 - t, 3);
+      if (durationMs > 0) {
+        orderAnimTimer = setTimeout(() => {
+          if (phase === "scatter") {
+            setPhase("to_logo", 1250, "Собираем логотип...");
+          } else if (phase === "to_logo") {
+            setPhase("hold_logo", 1350, "Логотип готов");
+          } else if (phase === "hold_logo") {
+            setPhase("to_manager", 1250, "Переводим в менеджера...");
+          } else if (phase === "to_manager") {
+            setPhase("hold_manager", 1600, "Заявка принята");
+          } else if (phase === "hold_manager") {
+            setPhase("scatter", 1100, "Собираем заявку...");
+          }
+        }, durationMs);
+      }
+    }
+
+    setPhase("scatter", 1100, "Собираем заявку...");
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     }
 
     function frame(now) {
       ctx.clearRect(0, 0, w, h);
-      const elapsed = (now - phaseStart) / 1000;
+      const elapsedSec = (now - phaseStart) / 1000;
+
+      const glow = ctx.createRadialGradient(w * 0.5, h * 0.5, 6, w * 0.5, h * 0.5, w * 0.45);
+      glow.addColorStop(0, "rgba(235, 185, 232, 0.08)");
+      glow.addColorStop(0.6, "rgba(255, 255, 255, 0.02)");
+      glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
+        let fill = p.scatterColor;
 
-        if (mode === 'to_avatar') {
-          const t = Math.min(1, Math.max(0, (elapsed - p.delay) / 0.65));
-          const e = easeOutCubic(t);
-          p.x = p.sx + (p.ax - p.sx) * e;
-          p.y = p.sy + (p.ay - p.sy) * e;
-        } else if (mode === 'hold_avatar') {
-          const tx = p.ax + Math.sin(now * 0.004 + i) * 0.6;
-          const ty = p.ay + Math.cos(now * 0.004 + i) * 0.6;
-          p.x += (tx - p.x) * 0.25;
-          p.y += (ty - p.y) * 0.25;
-        } else if (mode === 'to_manager') {
-          const t = Math.min(1, Math.max(0, (elapsed - p.delay) / 0.65));
-          const e = easeOutCubic(t);
-          if (p.fromX === null) p.fromX = p.x;
-          if (p.fromY === null) p.fromY = p.y;
-          const arcLift = Math.sin(e * Math.PI) * -10;
-          p.x = p.fromX + (p.mx - p.fromX) * e;
-          p.y = p.fromY + (p.my - p.fromY) * e + arcLift;
+        if (phase === "scatter") {
+          p.driftAngle += p.driftSpeed;
+          const pulse = 0.86 + Math.sin(now * 0.002 + i) * 0.14;
+          const tx = w * 0.5 + Math.cos(p.driftAngle) * p.driftRadius * pulse;
+          const ty = h * 0.5 + Math.sin(p.driftAngle) * p.driftRadius * pulse;
+          p.x += (tx - p.x) * 0.12;
+          p.y += (ty - p.y) * 0.12;
+          fill = p.scatterColor;
+        } else if (phase === "to_logo") {
+          const rawT = (elapsedSec - p.stagger) / 0.85;
+          const t = Math.min(1, Math.max(0, rawT));
+          const e = easeInOutCubic(t);
+          const wave = Math.sin(e * Math.PI) * (1 - e) * 10;
+          p.x = p.fromX + (p.lx - p.fromX) * e + Math.cos(p.driftAngle) * wave;
+          p.y = p.fromY + (p.ly - p.fromY) * e + Math.sin(p.driftAngle) * wave;
+          fill = t > 0.52 ? p.lcolor : p.scatterColor;
+        } else if (phase === "hold_logo") {
+          const jx = p.lx + Math.sin(now * 0.0045 + i * 1.3) * 0.65;
+          const jy = p.ly + Math.cos(now * 0.0045 + i * 1.7) * 0.65;
+          p.x += (jx - p.x) * 0.25;
+          p.y += (jy - p.y) * 0.25;
+          fill = p.lcolor;
+        } else if (phase === "to_manager") {
+          const rawT = (elapsedSec - p.stagger) / 0.85;
+          const t = Math.min(1, Math.max(0, rawT));
+          const e = easeInOutCubic(t);
+          const arcY = -Math.sin(e * Math.PI) * 14;
+          p.x = p.fromX + (p.hx - p.fromX) * e;
+          p.y = p.fromY + (p.hy - p.fromY) * e + arcY;
+          fill = t > 0.5 ? p.hcolor : p.lcolor;
         } else {
-          p.fromX = null;
-          p.fromY = null;
-          const tx = p.mx + Math.sin(now * 0.0035 + i * 0.5) * 0.55;
-          const ty = p.my + Math.cos(now * 0.0035 + i * 0.5) * 0.55;
-          p.x += (tx - p.x) * 0.25;
-          p.y += (ty - p.y) * 0.25;
+          const jx = p.hx + Math.sin(now * 0.004 + i) * 0.55;
+          const jy = p.hy + Math.cos(now * 0.004 + i) * 0.55;
+          p.x += (jx - p.x) * 0.25;
+          p.y += (jy - p.y) * 0.25;
+          fill = p.hcolor;
         }
 
-        ctx.fillStyle = p.color;
+        ctx.fillStyle = fill;
         ctx.fillRect(
-          Math.round(p.x - pxW / 2),
-          Math.round(p.y - pxH / 2),
-          Math.round(pxW),
-          Math.round(pxH)
+          Math.round(p.x - p.size * 0.5),
+          Math.round(p.y - p.size * 0.5),
+          Math.ceil(p.size),
+          Math.ceil(p.size)
         );
       }
 
@@ -1300,7 +1422,7 @@
       <div class="order-success-card liquid-glass">
         <div class="pixel-morph-stage">
           <canvas id="orderPixelCanvas" class="pixel-canvas"></canvas>
-          <span id="pixelPhaseLabel" class="pixel-phase-pill">Сборка: HUB SHOP</span>
+          <span id="pixelPhaseLabel" class="pixel-phase-pill">Собираем заявку...</span>
         </div>
         <h3 class="order-success-title">Заказ оформлен!</h3>
         <p class="order-success-sub">
@@ -1337,6 +1459,7 @@
       price: prod.price,
       qty,
     }));
+    const localSum = entries.reduce((acc, { prod, qty }) => acc + Number(prod.price) * qty, 0);
 
     try {
       const res = await fetch('/api/order', {
@@ -1365,7 +1488,7 @@
       updateCartBadges();
       document.getElementById('cartSummary').style.display = 'none';
       document.getElementById('cartItems').innerHTML = '';
-      renderOrderSuccess(orderedSnapshot, resultData.total || sum, deliveryType);
+      renderOrderSuccess(orderedSnapshot, resultData.total || localSum, deliveryType);
       await loadCatalog();
       showToast('Заказ отправлен менеджеру!');
     } catch (e) {
