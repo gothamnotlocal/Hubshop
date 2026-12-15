@@ -6,967 +6,1466 @@
 <title>HUB SHOP — Каталог</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root {
-  --bg-deep: #040714;
-  --cyan: #00e5ff;
-  --indigo: #4f46e5;
-  --purple: #a855f7;
-  --pink: #ff2a85;
-  --glass-bg: rgba(13, 20, 48, 0.50);
-  --glass-strong: rgba(11, 17, 42, 0.88);
-  --glass-border: rgba(255, 255, 255, 0.16);
-  --text: #f8fafc;
-  --muted: #94a3b8;
-}
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-  background: var(--bg-deep);
-  color: var(--text);
-  min-height: 100vh;
-  overflow-x: hidden;
-  padding-bottom: 96px;
-}
-@keyframes pulseRing {
-  0% { transform: scale(0.75); opacity: 0.9; }
-  100% { transform: scale(1.65); opacity: 0; }
-}
-@keyframes checkPop {
-  0% { transform: scale(0.3) rotate(-18deg); opacity: 0; }
-  65% { transform: scale(1.14) rotate(4deg); opacity: 1; }
-  100% { transform: scale(1) rotate(0deg); opacity: 1; }
-}
-@keyframes floatOrb {
-  0% { transform: translate(0, 0) scale(1) rotate(0deg); }
-  50% { transform: translate(24px, -20px) scale(1.08) rotate(8deg); }
-  100% { transform: translate(-20px, 24px) scale(0.95) rotate(-8deg); }
-}
-@keyframes iridFlow {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-@keyframes shineSweep {
-  0% { left: -65%; }
-  42%, 100% { left: 145%; }
-}
-@keyframes cardIn {
-  from { opacity: 0; transform: translateY(12px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-.order-success-card {
-  border-radius: 24px;
-  padding: 24px 18px;
-  text-align: center;
-  margin-top: 10px;
-  animation: cardIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  overflow: hidden;
-}
-.order-success-title { margin: 0 0 6px; font-size: 20px; font-weight: 800; }
-.order-success-sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.45; }
-.order-success-items {
-  text-align: left;
-  border-radius: 16px;
-  padding: 12px 14px;
-  margin-bottom: 16px;
-  background: rgba(7, 11, 28, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 13px;
-}
-.order-success-row { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; }
-.pixel-morph-stage {
-  position: relative;
-  width: 264px;
-  height: 264px;
-  max-width: 100%;
-  margin: 4px auto 14px;
-  border-radius: 24px;
-  background:
-    conic-gradient(from 0deg at 50% 50%,
-      rgba(255, 255, 255, 0.055) 0deg, rgba(255, 255, 255, 0.008) 45deg,
-      rgba(255, 255, 255, 0.05) 90deg, rgba(255, 255, 255, 0.008) 135deg,
-      rgba(255, 255, 255, 0.055) 180deg, rgba(255, 255, 255, 0.008) 225deg,
-      rgba(255, 255, 255, 0.05) 270deg, rgba(255, 255, 255, 0.008) 315deg,
-      rgba(255, 255, 255, 0.055) 360deg),
-    radial-gradient(circle at 50% 50%, #24252a 0%, #121316 62%, #090a0c 100%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 0 38px rgba(0, 0, 0, 0.78), 0 12px 28px rgba(0, 0, 0, 0.5);
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-}
-.pixel-canvas { width: 100%; height: 100%; display: block; }
-.pixel-phase-pill {
-  position: absolute;
-  bottom: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 3px 12px;
-  border-radius: 99px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-  color: rgba(226, 232, 240, 0.78);
-  background: rgba(10, 11, 14, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(6px);
-  white-space: nowrap;
-  pointer-events: none;
-}
-.aurora {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  background: radial-gradient(circle at 50% 0%, #101b46 0%, #040714 76%);
-}
-.orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(82px);
-  opacity: 0.58;
-  animation: floatOrb 13s ease-in-out infinite alternate;
-}
-.orb-1 { width: 310px; height: 310px; top: -70px; left: -70px; background: radial-gradient(circle, var(--cyan), transparent 72%); }
-.orb-2 { width: 340px; height: 340px; top: 22%; right: -95px; background: radial-gradient(circle, var(--pink), var(--purple), transparent 72%); animation-delay: -4s; }
-.orb-3 { width: 330px; height: 330px; bottom: -65px; left: 10%; background: radial-gradient(circle, var(--indigo), var(--cyan), transparent 72%); animation-delay: -8s; }
-.liquid-glass {
-  position: relative;
-  background: var(--glass-bg);
-  backdrop-filter: blur(24px) saturate(175%);
-  -webkit-backdrop-filter: blur(24px) saturate(175%);
-  border: 1px solid var(--glass-border);
-  box-shadow:
-    0 14px 34px rgba(0, 0, 0, 0.45),
-    inset 0 1px 1px rgba(255, 255, 255, 0.26),
-    inset 0 -1px 2px rgba(0, 229, 255, 0.14);
-}
-.container { max-width: 560px; margin: 0 auto; padding: 14px 16px; }
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 14px;
-  border-radius: 24px;
-  margin-bottom: 14px;
-  position: sticky;
-  top: 10px;
-  z-index: 30;
-}
-.brand-box { display: flex; align-items: center; gap: 11px; }
-.avatar-ring {
-  width: 44px; height: 44px; border-radius: 16px; padding: 2px;
-  background: linear-gradient(135deg, var(--cyan), var(--indigo), var(--purple), var(--pink));
-  background-size: 240% 240%; animation: iridFlow 4.5s ease infinite;
-  box-shadow: 0 0 22px rgba(0, 229, 255, 0.35), 0 0 24px rgba(255, 42, 133, 0.25);
-}
-.avatar-inner {
-  width: 100%; height: 100%; border-radius: 14px; background: #070c22;
-  display: grid; place-items: center; font-weight: 900; font-size: 13.5px; letter-spacing: 0.4px;
-}
-.avatar-inner span {
-  background: linear-gradient(90deg, var(--cyan), #ffffff, var(--pink));
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-}
-.brand-title { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 7px; }
-.badge-store {
-  font-size: 10px; padding: 2px 8px; border-radius: 99px;
-  background: linear-gradient(90deg, rgba(0, 229, 255, 0.22), rgba(255, 42, 133, 0.22));
-  border: 1px solid rgba(0, 229, 255, 0.45); color: #fff; font-weight: 700;
-}
-.brand-sub { font-size: 11.5px; color: var(--muted); }
-.cart-pill {
-  display: flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 99px;
-  background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(168, 85, 247, 0.22), rgba(255, 42, 133, 0.22));
-  background-size: 200% 200%; animation: iridFlow 5s ease infinite;
-  border: 1px solid rgba(255, 255, 255, 0.26); font-weight: 800; font-size: 13px;
-  cursor: pointer; transition: transform 0.16s ease;
-}
-.cart-pill:active { transform: scale(0.94); }
-.hero-banner {
-  position: relative; border-radius: 26px; padding: 18px; margin-bottom: 14px; overflow: hidden;
-  background: linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(79, 70, 229, 0.25), rgba(255, 42, 133, 0.22));
-  background-size: 220% 220%; animation: iridFlow 8s ease infinite;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-.hero-banner::after {
-  content: ""; position: absolute; top: -50%; left: -65%; width: 45%; height: 200%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
-  transform: rotate(25deg); animation: shineSweep 5.5s infinite;
-}
-.hero-title { margin: 0 0 4px; font-size: 18px; font-weight: 800; }
-.hero-desc { margin: 0; font-size: 12.5px; color: #e2e8f0; }
-.search-wrap { position: relative; margin-bottom: 12px; }
-.search-input {
-  width: 100%; padding: 12px 16px 12px 40px; border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(12, 18, 44, 0.68);
-  backdrop-filter: blur(18px); color: #fff; font-size: 14px; outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-.search-input:focus {
-  border-color: var(--cyan);
-  box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.18), 0 0 18px rgba(255, 42, 133, 0.18);
-}
-.search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); opacity: 0.7; }
-.cats-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
-.cats-scroll::-webkit-scrollbar { display: none; }
-.cat-chip {
-  flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 16px;
-  background: rgba(15, 23, 54, 0.58); backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.12); color: #cbd5e1;
-  font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.22s ease;
-}
-.cat-chip.active {
-  background: linear-gradient(135deg, rgba(0, 229, 255, 0.28), rgba(168, 85, 247, 0.26), rgba(255, 42, 133, 0.28));
-  background-size: 200% 200%; animation: iridFlow 4s ease infinite;
-  border-color: rgba(0, 229, 255, 0.65); color: #fff;
-  box-shadow: 0 8px 20px rgba(0, 229, 255, 0.22); transform: translateY(-1px);
-}
-.products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-.prod-card {
-  border-radius: 22px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
-  cursor: pointer; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s, box-shadow 0.22s;
-  animation: cardIn 0.34s ease backwards;
-}
-.prod-card:hover { transform: translateY(-2px); border-color: rgba(0, 229, 255, 0.45); box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 229, 255, 0.14); }
-.prod-card:active { transform: scale(0.97); border-color: var(--pink); }
-.prod-media {
-  height: 112px; border-radius: 16px;
-  background: linear-gradient(135deg, rgba(0, 229, 255, 0.16), rgba(168, 85, 247, 0.22), rgba(255, 42, 133, 0.18));
-  border: 1px solid rgba(255, 255, 255, 0.12); display: grid; place-items: center;
-  font-size: 44px; margin-bottom: 10px; position: relative; overflow: hidden;
-}
-.prod-media img { width: 100%; height: 100%; object-fit: cover; }
-.prod-badge {
-  position: absolute; top: 7px; left: 7px; padding: 3px 8px; border-radius: 8px;
-  font-size: 10px; font-weight: 800; background: linear-gradient(90deg, var(--cyan), var(--pink)); color: #050814;
-}
-.stock-pill {
-  position: absolute; bottom: 7px; right: 7px; padding: 2px 7px; border-radius: 7px;
-  font-size: 10px; font-weight: 700; background: rgba(5, 8, 20, 0.76); backdrop-filter: blur(8px); color: #e2e8f0;
-}
-.prod-title {
-  font-size: 13.5px; font-weight: 700; line-height: 1.3; margin-bottom: 3px;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}
-.prod-cat-lbl { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
-.prod-footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.old-price { font-size: 10.5px; color: var(--muted); text-decoration: line-through; display: block; }
-.cur-price { font-size: 15px; font-weight: 800; color: #fff; }
-.add-btn {
-  padding: 7px 11px; border-radius: 12px; border: none;
-  background: linear-gradient(135deg, var(--cyan), var(--indigo), var(--pink));
-  background-size: 200% 200%; animation: iridFlow 4.5s ease infinite;
-  color: #fff; font-weight: 700; font-size: 12px; cursor: pointer; transition: transform 0.15s ease;
-}
-.add-btn:active { transform: scale(0.93); }
-.add-btn.out { animation: none; background: rgba(255, 255, 255, 0.1); color: var(--muted); }
-.bottom-nav {
-  position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
-  width: calc(100% - 32px); max-width: 528px; border-radius: 24px; padding: 6px;
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; z-index: 40;
-}
-.nav-btn {
-  border: none; background: transparent; color: var(--muted); padding: 9px 6px; border-radius: 18px;
-  font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 5px;
-  cursor: pointer; transition: all 0.2s ease;
-}
-.nav-btn.active {
-  background: linear-gradient(135deg, rgba(0, 229, 255, 0.25), rgba(168, 85, 247, 0.24), rgba(255, 42, 133, 0.25));
-  color: #fff; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
-}
-.cart-item {
-  border-radius: 18px; padding: 12px 14px; margin-bottom: 10px;
-  display: flex; align-items: center; justify-content: space-between; gap: 10px; animation: cardIn 0.25s ease;
-}
-.qty-box { display: flex; align-items: center; gap: 8px; }
-.qty-btn {
-  width: 28px; height: 28px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.08); color: #fff; font-weight: 800; cursor: pointer;
-}
-.btn-main {
-  width: 100%; padding: 14px; border-radius: 16px; border: none;
-  background: linear-gradient(135deg, var(--cyan), var(--indigo), var(--purple), var(--pink));
-  background-size: 240% 240%; animation: iridFlow 4s ease infinite;
-  color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
-  box-shadow: 0 10px 26px rgba(0, 229, 255, 0.25), 0 10px 26px rgba(255, 42, 133, 0.2);
-  transition: transform 0.16s ease;
-}
-.btn-main:active { transform: scale(0.98); }
-.admin-card { border-radius: 22px; padding: 16px; margin-bottom: 14px; }
-.field-inp, .field-sel {
-  width: 100%; padding: 10px 12px; border-radius: 13px; border: 1px solid rgba(255, 255, 255, 0.15);
-  background: rgba(7, 11, 28, 0.78); color: #fff; font-size: 13.5px; margin-bottom: 10px; outline: none;
-}
-.field-inp:focus, .field-sel:focus { border-color: var(--cyan); }
-.sheet-backdrop {
-  position: fixed; inset: 0; background: rgba(3, 5, 14, 0.74); backdrop-filter: blur(8px);
-  z-index: 60; opacity: 0; pointer-events: none; transition: opacity 0.24s ease;
-}
-.sheet-backdrop.open { opacity: 1; pointer-events: auto; }
-.sheet {
-  position: fixed; left: 50%; bottom: 0; transform: translate(-50%, 105%);
-  width: 100%; max-width: 560px; border-radius: 28px 28px 0 0;
-  background: var(--glass-strong); backdrop-filter: blur(28px) saturate(180%);
-  border-top: 1px solid rgba(0, 229, 255, 0.4); padding: 14px 20px 28px;
-  z-index: 70; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.sheet.open { transform: translate(-50%, 0); }
-.sheet-handle {
-  width: 42px; height: 4px; border-radius: 99px;
-  background: linear-gradient(90deg, var(--cyan), var(--pink)); margin: 0 auto 14px;
-}
-.toast {
-  position: fixed; top: 18px; left: 50%; transform: translate(-50%, -140%);
-  background: rgba(10, 16, 40, 0.94); border: 1px solid var(--cyan);
-  box-shadow: 0 8px 24px rgba(0, 229, 255, 0.25); color: #fff; padding: 10px 18px;
-  border-radius: 99px; font-size: 13px; font-weight: 700; z-index: 100; transition: transform 0.26s ease;
-}
-.toast.show { transform: translate(-50%, 0); }
-.empty-state { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 14px; }
+  :root {
+    --bg-deep: #040714;
+    --cyan: #00e5ff;
+    --indigo: #4f46e5;
+    --purple: #a855f7;
+    --pink: #ff2a85;
+    --glass-bg: rgba(13, 20, 48, 0.50);
+    --glass-strong: rgba(11, 17, 42, 0.88);
+    --glass-border: rgba(255, 255, 255, 0.16);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg-deep);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding-bottom: 96px;
+  }
+
+  @keyframes pulseRing {
+    0% { transform: scale(0.75); opacity: 0.9; }
+    100% { transform: scale(1.65); opacity: 0; }
+  }
+
+  @keyframes checkPop {
+    0% { transform: scale(0.3) rotate(-18deg); opacity: 0; }
+    65% { transform: scale(1.14) rotate(4deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .order-success-card {
+    border-radius: 24px;
+    padding: 24px 18px;
+    text-align: center;
+    margin-top: 10px;
+    animation: cardIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow: hidden;
+  }
+
+  .order-success-title {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .order-success-sub {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .order-success-items {
+    text-align: left;
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    background: rgba(7, 11, 28, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 13px;
+  }
+
+  .order-success-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 0;
+  }
+
+  .pixel-morph-stage {
+    position: relative;
+    width: 264px;
+    height: 264px;
+    max-width: 100%;
+    margin: 4px auto 14px;
+    border-radius: 24px;
+    background:
+      conic-gradient(from 0deg at 50% 50%,
+        rgba(255, 255, 255, 0.055) 0deg,
+        rgba(255, 255, 255, 0.008) 45deg,
+        rgba(255, 255, 255, 0.05) 90deg,
+        rgba(255, 255, 255, 0.008) 135deg,
+        rgba(255, 255, 255, 0.055) 180deg,
+        rgba(255, 255, 255, 0.008) 225deg,
+        rgba(255, 255, 255, 0.05) 270deg,
+        rgba(255, 255, 255, 0.008) 315deg,
+        rgba(255, 255, 255, 0.055) 360deg),
+      radial-gradient(circle at 50% 50%, #24252a 0%, #121316 62%, #090a0c 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 0 38px rgba(0, 0, 0, 0.78), 0 12px 28px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+  }
+
+  .pixel-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .pixel-phase-pill {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 3px 12px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    color: rgba(226, 232, 240, 0.78);
+    background: rgba(10, 11, 14, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(6px);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .aurora {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 0%, #101b46 0%, #040714 76%);
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(82px);
+    opacity: 0.58;
+    animation: floatOrb 13s ease-in-out infinite alternate;
+  }
+
+  .orb-1 {
+    width: 310px; height: 310px;
+    top: -70px; left: -70px;
+    background: radial-gradient(circle, var(--cyan), transparent 72%);
+  }
+
+  .orb-2 {
+    width: 340px; height: 340px;
+    top: 22%; right: -95px;
+    background: radial-gradient(circle, var(--pink), var(--purple), transparent 72%);
+    animation-delay: -4s;
+  }
+
+  .orb-3 {
+    width: 330px; height: 330px;
+    bottom: -65px; left: 10%;
+    background: radial-gradient(circle, var(--indigo), var(--cyan), transparent 72%);
+    animation-delay: -8s;
+  }
+
+  @keyframes floatOrb {
+    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    50% { transform: translate(24px, -20px) scale(1.08) rotate(8deg); }
+    100% { transform: translate(-20px, 24px) scale(0.95) rotate(-8deg); }
+  }
+
+  @keyframes iridFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes shineSweep {
+    0% { left: -65%; }
+    42%, 100% { left: 145%; }
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .liquid-glass {
+    position: relative;
+    background: var(--glass-bg);
+    backdrop-filter: blur(24px) saturate(175%);
+    -webkit-backdrop-filter: blur(24px) saturate(175%);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      0 14px 34px rgba(0, 0, 0, 0.45),
+      inset 0 1px 1px rgba(255, 255, 255, 0.26),
+      inset 0 -1px 2px rgba(0, 229, 255, 0.14);
+  }
+
+  .container {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 14px 16px;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-radius: 24px;
+    margin-bottom: 14px;
+    position: sticky;
+    top: 10px;
+    z-index: 30;
+  }
+
+  .brand-box {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .avatar-ring {
+    width: 44px;
+    height: 44px;
+    border-radius: 16px;
+    padding: 2px;
+    background: linear-gradient(135deg, var(--cyan), var(--indigo), var(--purple), var(--pink));
+    background-size: 240% 240%;
+    animation: iridFlow 4.5s ease infinite;
+    box-shadow: 0 0 22px rgba(0, 229, 255, 0.35), 0 0 24px rgba(255, 42, 133, 0.25);
+  }
+
+  .avatar-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    background: #070c22;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 13.5px;
+    letter-spacing: 0.4px;
+  }
+
+  .avatar-inner span {
+    background: linear-gradient(90deg, var(--cyan), #ffffff, var(--pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .brand-title {
+    font-weight: 800;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .badge-store {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, rgba(0, 229, 255, 0.22), rgba(255, 42, 133, 0.22));
+    border: 1px solid rgba(0, 229, 255, 0.45);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .brand-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .cart-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 99px;
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(168, 85, 247, 0.22), rgba(255, 42, 133, 0.22));
+    background-size: 200% 200%;
+    animation: iridFlow 5s ease infinite;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    transition: transform 0.16s ease;
+  }
+
+  .cart-pill:active { transform: scale(0.94); }
+
+  .hero-banner {
+    position: relative;
+    border-radius: 26px;
+    padding: 18px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(79, 70, 229, 0.25), rgba(255, 42, 133, 0.22));
+    background-size: 220% 220%;
+    animation: iridFlow 8s ease infinite;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .hero-banner::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -65%;
+    width: 45%;
+    height: 200%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+    transform: rotate(25deg);
+    animation: shineSweep 5.5s infinite;
+  }
+
+  .hero-title {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .hero-desc {
+    margin: 0;
+    font-size: 12.5px;
+    color: #e2e8f0;
+  }
+
+  .search-wrap {
+    position: relative;
+    margin-bottom: 12px;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 12px 16px 12px 40px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(12, 18, 44, 0.68);
+    backdrop-filter: blur(18px);
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .search-input:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.18), 0 0 18px rgba(255, 42, 133, 0.18);
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.7;
+  }
+
+  .cats-scroll {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .cats-scroll::-webkit-scrollbar { display: none; }
+
+  .cat-chip {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: 16px;
+    background: rgba(15, 23, 54, 0.58);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #cbd5e1;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+
+  .cat-chip.active {
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.28), rgba(168, 85, 247, 0.26), rgba(255, 42, 133, 0.28));
+    background-size: 200% 200%;
+    animation: iridFlow 4s ease infinite;
+    border-color: rgba(0, 229, 255, 0.65);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(0, 229, 255, 0.22);
+    transform: translateY(-1px);
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .prod-card {
+    border-radius: 22px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s, box-shadow 0.22s;
+    animation: cardIn 0.34s ease backwards;
+  }
+
+  .prod-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(0, 229, 255, 0.45);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 229, 255, 0.14);
+  }
+
+  .prod-card:active { transform: scale(0.97); border-color: var(--pink); }
+
+  .prod-media {
+    height: 112px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.16), rgba(168, 85, 247, 0.22), rgba(255, 42, 133, 0.18));
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: grid;
+    place-items: center;
+    font-size: 44px;
+    margin-bottom: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .prod-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .prod-badge {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    padding: 3px 8px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--cyan), var(--pink));
+    color: #050814;
+  }
+
+  .stock-pill {
+    position: absolute;
+    bottom: 7px;
+    right: 7px;
+    padding: 2px 7px;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(5, 8, 20, 0.76);
+    backdrop-filter: blur(8px);
+    color: #e2e8f0;
+  }
+
+  .prod-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 3px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .prod-cat-lbl {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .prod-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .old-price {
+    font-size: 10.5px;
+    color: var(--muted);
+    text-decoration: line-through;
+    display: block;
+  }
+
+  .cur-price {
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .add-btn {
+    padding: 7px 11px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, var(--cyan), var(--indigo), var(--pink));
+    background-size: 200% 200%;
+    animation: iridFlow 4.5s ease infinite;
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+
+  .add-btn:active { transform: scale(0.93); }
+
+  .add-btn.out {
+    animation: none;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--muted);
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 32px);
+    max-width: 528px;
+    border-radius: 24px;
+    padding: 6px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    z-index: 40;
+  }
+
+  .nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 9px 6px;
+    border-radius: 18px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .nav-btn.active {
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.25), rgba(168, 85, 247, 0.24), rgba(255, 42, 133, 0.25));
+    color: #fff;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+  }
+
+  .cart-item {
+    border-radius: 18px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    animation: cardIn 0.25s ease;
+  }
+
+  .qty-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .qty-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-main {
+    width: 100%;
+    padding: 14px;
+    border-radius: 16px;
+    border: none;
+    background: linear-gradient(135deg, var(--cyan), var(--indigo), var(--purple), var(--pink));
+    background-size: 240% 240%;
+    animation: iridFlow 4s ease infinite;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(0, 229, 255, 0.25), 0 10px 26px rgba(255, 42, 133, 0.2);
+    transition: transform 0.16s ease;
+  }
+
+  .btn-main:active { transform: scale(0.98); }
+
+  .admin-card {
+    border-radius: 22px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  .field-inp, .field-sel {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(7, 11, 28, 0.78);
+    color: #fff;
+    font-size: 13.5px;
+    margin-bottom: 10px;
+    outline: none;
+  }
+
+  .field-inp:focus, .field-sel:focus { border-color: var(--cyan); }
+
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 5, 14, 0.74);
+    backdrop-filter: blur(8px);
+    z-index: 60;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease;
+  }
+  .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .sheet {
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    transform: translate(-50%, 105%);
+    width: 100%;
+    max-width: 560px;
+    border-radius: 28px 28px 0 0;
+    background: var(--glass-strong);
+    backdrop-filter: blur(28px) saturate(180%);
+    border-top: 1px solid rgba(0, 229, 255, 0.4);
+    padding: 14px 20px 28px;
+    z-index: 70;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sheet.open { transform: translate(-50%, 0); }
+
+  .sheet-handle {
+    width: 42px;
+    height: 4px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--cyan), var(--pink));
+    margin: 0 auto 14px;
+  }
+
+  .toast {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translate(-50%, -140%);
+    background: rgba(10, 16, 40, 0.94);
+    border: 1px solid var(--cyan);
+    box-shadow: 0 8px 24px rgba(0, 229, 255, 0.25);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 100;
+    transition: transform 0.26s ease;
+  }
+  .toast.show { transform: translate(-50%, 0); }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--muted);
+    font-size: 14px;
+  }
 </style>
 </head>
 <body>
-<div class="aurora">
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
-</div>
-<div id="toast" class="toast">Добавлено в заказ</div>
+  <div class="aurora">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
 
-<div class="container">
-  <header class="header liquid-glass">
-    <div class="brand-box">
-      <div class="avatar-ring"><div class="avatar-inner"><span>HUB</span></div></div>
-      <div>
-        <div class="brand-title">HUB SHOP <span class="badge-store">STORE</span></div>
-        <div id="shopSubtitle" class="brand-sub">Каталог · Категории · Заказы</div>
-      </div>
-    </div>
-    <div class="cart-pill" onclick="switchTab('cart')">
-      <span>🛒</span>
-      <span id="cartCount">0</span>
-    </div>
-  </header>
+  <div id="toast" class="toast">Добавлено в заказ</div>
 
-  <main id="view-catalog">
-    <div class="hero-banner liquid-glass">
-      <h2 class="hero-title">Каталог HUB SHOP</h2>
-      <p id="heroDesc" class="hero-desc">Выбери категорию и нужный товар — заявка уйдёт менеджеру в Telegram.</p>
-    </div>
-    <div class="search-wrap">
-      <span class="search-icon">🔍</span>
-      <input id="searchInput" class="search-input" type="text" placeholder="Поиск товара в категории..." oninput="renderProducts()">
-    </div>
-    <div id="catsBar" class="cats-scroll"></div>
-    <div id="productsGrid" class="products-grid"></div>
-  </main>
-
-  <main id="view-cart" style="display:none">
-    <div class="liquid-glass" style="border-radius:24px; padding:18px; margin-bottom:14px;">
-      <h2 style="margin:0 0 4px; font-size:18px;">🛒 Ваш заказ</h2>
-      <p style="margin:0; font-size:12.5px; color:var(--muted);">Проверьте выбранные товары и отправьте заказ менеджеру.</p>
-    </div>
-    <div id="orderSuccessBox" style="display:none"></div>
-    <div id="cartItems"></div>
-    <div id="cartSummary" style="display:none; margin-top:14px;" class="liquid-glass">
-      <div style="padding:16px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <span style="color:var(--muted);font-size:14px;">Сумма заказа:</span>
-          <strong id="cartTotal" style="font-size:19px;color:var(--cyan);">0</strong>
+  <div class="container">
+    <header class="header liquid-glass">
+      <div class="brand-box">
+        <div class="avatar-ring">
+          <div class="avatar-inner"><span>HUB</span></div>
         </div>
-        <select id="deliveryType" class="field-sel">
-          <option value="pickup">Самовывоз</option>
-          <option value="delivery">Доставка</option>
-        </select>
-        <input id="buyerNote" class="field-inp" type="text" placeholder="Контакт / адрес / комментарий для менеджера">
-        <button class="btn-main" onclick="submitOrder()">Оформить заказ менеджеру</button>
+        <div>
+          <div class="brand-title">HUB SHOP <span class="badge-store">STORE</span></div>
+          <div id="shopSubtitle" class="brand-sub">Каталог · Категории · Заказы</div>
+        </div>
       </div>
-    </div>
-  </main>
 
-  <main id="view-admin" style="display:none">
-    <div class="admin-card liquid-glass">
-      <h3 style="margin:0 0 10px;font-size:16px;">📁 Новая категория</h3>
-      <input id="newCatIcon" class="field-inp" type="text" value="📁" placeholder="Эмодзи категории">
-      <input id="newCatName" class="field-inp" type="text" placeholder="Название категории (например, Одежда)">
-      <button class="btn-main" onclick="createCategory()">Добавить категорию</button>
-    </div>
-    <div class="admin-card liquid-glass">
-      <h3 style="margin:0 0 10px;font-size:16px;">📦 Новый товар в категории</h3>
-      <select id="newProdCat" class="field-sel"></select>
-      <input id="newProdIcon" class="field-inp" type="text" value="📦" placeholder="Эмодзи товара">
-      <input id="newProdTitle" class="field-inp" type="text" placeholder="Название товара">
-      <input id="newProdVariant" class="field-inp" type="text" placeholder="Вариант / размер / вкус">
-      <input id="newProdPrice" class="field-inp" type="number" placeholder="Цена">
-      <input id="newProdStock" class="field-inp" type="number" value="10" placeholder="Остаток на складе">
-      <input id="newProdDesc" class="field-inp" type="text" placeholder="Описание товара">
-      <button class="btn-main" onclick="createProduct()">Добавить товар</button>
-    </div>
-  </main>
-</div>
+      <div class="cart-pill" onclick="switchTab('cart')">
+        <span>🛒</span>
+        <span id="cartCount">0</span>
+      </div>
+    </header>
 
-<nav id="bottomNav" class="bottom-nav liquid-glass" style="grid-template-columns: repeat(2, 1fr);">
-  <button class="nav-btn active" id="nav-catalog" onclick="switchTab('catalog')"><span>📦</span><span>Каталог</span></button>
-  <button class="nav-btn" id="nav-cart" onclick="switchTab('cart')"><span>🛒</span><span>Заказ (<span id="navCartBadge">0</span>)</span></button>
-  <button class="nav-btn" id="nav-admin" style="display:none" onclick="switchTab('admin')"><span>⚙️</span><span>Админ</span></button>
-</nav>
+    <!-- КАТАЛОГ И КАТЕГОРИИ -->
+    <main id="view-catalog">
+      <div class="hero-banner liquid-glass">
+        <h2 class="hero-title">Каталог HUB SHOP</h2>
+        <p id="heroDesc" class="hero-desc">Выбери категорию и нужный товар — заявка уйдёт менеджеру в Telegram.</p>
+      </div>
 
-<div id="sheetBackdrop" class="sheet-backdrop" onclick="closeSheet()"></div>
-<div id="productSheet" class="sheet">
-  <div class="sheet-handle"></div>
-  <div id="sheetContent"></div>
-</div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" class="search-input" type="text" placeholder="Поиск товара в категории..." oninput="renderProducts()">
+      </div>
+
+      <div id="catsBar" class="cats-scroll"></div>
+      <div id="productsGrid" class="products-grid"></div>
+    </main>
+
+    <!-- ОФОРМЛЕНИЕ ЗАКАЗА -->
+    <main id="view-cart" style="display:none">
+      <div class="liquid-glass" style="border-radius:24px; padding:18px; margin-bottom:14px;">
+        <h2 style="margin:0 0 4px; font-size:18px;">🛒 Ваш заказ</h2>
+        <p style="margin:0; font-size:12.5px; color:var(--muted);">Проверьте выбранные товары и отправьте заказ менеджеру.</p>
+      </div>
+      <div id="orderSuccessBox" style="display:none"></div>
+      <div id="cartItems"></div>
+      <div id="cartSummary" style="display:none; margin-top:14px;" class="liquid-glass">
+        <div style="padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span style="color:var(--muted);font-size:14px;">Сумма заказа:</span>
+            <strong id="cartTotal" style="font-size:19px;color:var(--cyan);">0</strong>
+          </div>
+          <select id="deliveryType" class="field-sel">
+            <option value="pickup">Самовывоз</option>
+            <option value="delivery">Доставка</option>
+          </select>
+          <input id="buyerNote" class="field-inp" type="text" placeholder="Контакт / адрес / комментарий для менеджера">
+          <button class="btn-main" onclick="submitOrder()">Оформить заказ менеджеру</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- АДМИН-ПАНЕЛЬ В WEB APP: КАТЕГОРИИ И ТОВАРЫ -->
+    <main id="view-admin" style="display:none">
+      <div class="admin-card liquid-glass">
+        <h3 style="margin:0 0 10px;font-size:16px;">📁 Новая категория</h3>
+        <input id="newCatIcon" class="field-inp" type="text" value="📁" placeholder="Эмодзи категории">
+        <input id="newCatName" class="field-inp" type="text" placeholder="Название категории (например, Одежда)">
+        <button class="btn-main" onclick="createCategory()">Добавить категорию</button>
+      </div>
+
+      <div class="admin-card liquid-glass">
+        <h3 style="margin:0 0 10px;font-size:16px;">📦 Новый товар в категории</h3>
+        <select id="newProdCat" class="field-sel"></select>
+        <input id="newProdIcon" class="field-inp" type="text" value="📦" placeholder="Эмодзи товара">
+        <input id="newProdTitle" class="field-inp" type="text" placeholder="Название товара">
+        <input id="newProdVariant" class="field-inp" type="text" placeholder="Вариант / размер / вкус">
+        <input id="newProdPrice" class="field-inp" type="number" placeholder="Цена">
+        <input id="newProdStock" class="field-inp" type="number" value="10" placeholder="Остаток на складе">
+        <input id="newProdDesc" class="field-inp" type="text" placeholder="Описание товара">
+        <button class="btn-main" onclick="createProduct()">Добавить товар</button>
+      </div>
+    </main>
+  </div>
+
+  <nav id="bottomNav" class="bottom-nav liquid-glass" style="grid-template-columns: repeat(2, 1fr);">
+    <button class="nav-btn active" id="nav-catalog" onclick="switchTab('catalog')">
+      <span>📦</span>
+      <span>Каталог</span>
+    </button>
+    <button class="nav-btn" id="nav-cart" onclick="switchTab('cart')">
+      <span>🛒</span>
+      <span>Заказ (<span id="navCartBadge">0</span>)</span>
+    </button>
+    <button class="nav-btn" id="nav-admin" style="display:none" onclick="switchTab('admin')">
+      <span>⚙️</span>
+      <span>Админ</span>
+    </button>
+  </nav>
+
+  <div id="sheetBackdrop" class="sheet-backdrop" onclick="closeSheet()"></div>
+  <div id="productSheet" class="sheet">
+    <div class="sheet-handle"></div>
+    <div id="sheetContent"></div>
+  </div>
 
 <script>
-const tg = window.Telegram?.WebApp;
-if (tg) {
-  tg.ready();
-  tg.expand();
-  tg.setHeaderColor('#040714');
-  tg.setBackgroundColor('#040714');
-}
-
-// >>> УКАЖИ ЗДЕСЬ ЮЗЕРНЕЙМ МЕНЕДЖЕРА (например: '@my_manager') <<<
-const MANAGER_USERNAME = '@Hubschop1';
-const FORCE_LOCAL_MANAGER = true;
-const STORAGE_KEY = 'hub_shop_cache_v1';
-
-const state = {
-  managerContact: MANAGER_USERNAME,
-  categories: [],
-  products: [],
-  isAdmin: false,
-  activeCat: 'all',
-  cart: {},
-};
-
-let orderMorphTimer = null;
-let orderMorphRaf = null;
-
-function saveLocalCache() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      categories: state.categories,
-      products: state.products,
-      cart: state.cart,
-      managerContact: state.managerContact,
-    }));
-  } catch (_) {}
-}
-
-function readLocalCache() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch (_) { return null; }
-}
-
-function resolveManagerContact(apiValue) {
-  const localVal = String(MANAGER_USERNAME || '').trim();
-  const remoteVal = String(apiValue || '').trim();
-  if (FORCE_LOCAL_MANAGER && localVal) {
-    return localVal.startsWith('@') ? localVal : `@${localVal}`;
+  const tg = window.Telegram?.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    tg.setHeaderColor('#040714');
+    tg.setBackgroundColor('#040714');
   }
-  const chosen = remoteVal || localVal || '@manager';
-  return /^@?[a-zA-Z0-9_]{3,}$/.test(chosen) && !chosen.startsWith('@') ? `@${chosen}` : chosen;
-}
 
-function applyManagerUI() {
-  const sub = document.getElementById('shopSubtitle');
-  if (sub) sub.textContent = `Менеджер: ${state.managerContact}`;
-}
+  // >>> ВПИШИ СЮДА ЮЗЕРНЕЙМ МЕНЕДЖЕРА (например: '@my_manager') <<<
+  const MANAGER_USERNAME = '@Hubschop1';
 
-function showToast(msg) {
-  const el = document.getElementById('toast');
-  if (!el) return;
-  el.textContent = msg;
-  el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 2200);
-}
-
-function esc(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function formatPrice(val) {
-  return `${Number(val || 0).toLocaleString('ru-RU')}`;
-}
-
-function getAuthHeaders() {
-  const uid = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : '';
-  return {
-    'Content-Type': 'application/json',
-    'X-Init-Data': tg?.initData || '',
-    'X-TG-User-Id': uid,
+  const state = {
+    managerContact: MANAGER_USERNAME,
+    categories: [],
+    products: [],
+    isAdmin: false,
+    activeCat: 'all',
+    cart: {},
   };
-}
 
-async function loadCatalog() {
-  state.managerContact = resolveManagerContact('');
-  applyManagerUI();
-
-  const cached = readLocalCache();
-  if (cached) {
-    if (Array.isArray(cached.categories) && cached.categories.length) state.categories = cached.categories;
-    if (Array.isArray(cached.products) && cached.products.length) state.products = cached.products;
-    if (cached.cart && typeof cached.cart === 'object') {
-      state.cart = cached.cart;
-      updateCartBadges();
-    }
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2200);
   }
 
-  try {
-    const res = await fetch('/api/catalog', { cache: 'no-store', headers: getAuthHeaders() });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
-    const serverCats = Array.isArray(data.categories) ? data.categories : [];
-    const serverProds = Array.isArray(data.products) ? data.products : [];
-    state.categories = serverCats.length ? serverCats : (cached?.categories || []);
-    state.products = serverProds.length ? serverProds : (cached?.products || []);
-    state.isAdmin = Boolean(data.is_admin);
+  function formatPrice(val) {
+    return `${Number(val || 0).toLocaleString('ru-RU')}`;
+  }
 
-    if (data.shop_note) document.getElementById('heroDesc').textContent = data.shop_note;
-    state.managerContact = resolveManagerContact(data.manager_contact);
-    applyManagerUI();
-    saveLocalCache();
+  function getAuthHeaders() {
+    const uid = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : '';
+    return {
+      'Content-Type': 'application/json',
+      'X-Init-Data': tg?.initData || '',
+      'X-TG-User-Id': uid,
+    };
+  }
 
-    const nav = document.getElementById('bottomNav');
-    const adminBtn = document.getElementById('nav-admin');
-    if (state.isAdmin) {
-      nav.style.gridTemplateColumns = 'repeat(3, 1fr)';
-      adminBtn.style.display = 'flex';
-      fillAdminCategories();
-    } else {
-      nav.style.gridTemplateColumns = 'repeat(2, 1fr)';
-      adminBtn.style.display = 'none';
-    }
+  async function loadCatalog() {
+    try {
+      const res = await fetch('/api/catalog', { headers: getAuthHeaders() });
+      const data = await res.json();
+      state.categories = data.categories || [];
+      state.products = data.products || [];
+      state.isAdmin = Boolean(data.is_admin);
 
-    renderCategories();
-    renderProducts();
-  } catch (_) {
-    if (!state.products.length) {
-      document.getElementById('productsGrid').innerHTML =
-        `<div class="empty-state" style="grid-column:1/-1">Не удалось загрузить каталог</div>`;
-    } else {
+      if (data.shop_note) {
+        document.getElementById('heroDesc').textContent = data.shop_note;
+      }
+      const rawMgr = (MANAGER_USERNAME && MANAGER_USERNAME.trim() && MANAGER_USERNAME.trim() !== '@manager')
+        ? MANAGER_USERNAME.trim()
+        : ((data.manager_contact && String(data.manager_contact).trim()) || MANAGER_USERNAME.trim());
+      state.managerContact = rawMgr.startsWith('@') ? rawMgr : `@${rawMgr}`;
+      document.getElementById('shopSubtitle').textContent = `Менеджер: ${state.managerContact}`;
+
+      const nav = document.getElementById('bottomNav');
+      const adminBtn = document.getElementById('nav-admin');
+      if (state.isAdmin) {
+        nav.style.gridTemplateColumns = 'repeat(3, 1fr)';
+        adminBtn.style.display = 'flex';
+        fillAdminCategories();
+      } else {
+        nav.style.gridTemplateColumns = 'repeat(2, 1fr)';
+        adminBtn.style.display = 'none';
+      }
+
       renderCategories();
       renderProducts();
+    } catch (e) {
+      document.getElementById('productsGrid').innerHTML =
+        `<div class="empty-state" style="grid-column:1/-1">Не удалось загрузить каталог</div>`;
     }
   }
-}
 
-function fillAdminCategories() {
-  const sel = document.getElementById('newProdCat');
-  if (!sel) return;
-  sel.innerHTML = state.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
-}
-
-function switchTab(tab) {
-  document.getElementById('view-catalog').style.display = tab === 'catalog' ? 'block' : 'none';
-  document.getElementById('view-cart').style.display = tab === 'cart' ? 'block' : 'none';
-  document.getElementById('view-admin').style.display = tab === 'admin' ? 'block' : 'none';
-  document.getElementById('nav-catalog').classList.toggle('active', tab === 'catalog');
-  document.getElementById('nav-cart').classList.toggle('active', tab === 'cart');
-  document.getElementById('nav-admin').classList.toggle('active', tab === 'admin');
-
-  stopOrderPixelMorph();
-  if (tab === 'cart') {
-    const successBox = document.getElementById('orderSuccessBox');
-    if (successBox) successBox.style.display = 'none';
-    renderCart();
-  }
-  if (tab === 'admin') fillAdminCategories();
-}
-
-function renderCategories() {
-  const bar = document.getElementById('catsBar');
-  const allBtn = `<button class="cat-chip ${state.activeCat === 'all' ? 'active' : ''}" onclick="setCat('all')">Все категории</button>`;
-  const catBtns = state.categories.map(c =>
-    `<button class="cat-chip ${state.activeCat === c.id ? 'active' : ''}" onclick="setCat(${c.id})">${esc(c.name)}</button>`
-  ).join('');
-  bar.innerHTML = allBtn + catBtns;
-}
-
-function setCat(id) {
-  state.activeCat = id;
-  renderCategories();
-  renderProducts();
-}
-
-function renderProducts() {
-  const grid = document.getElementById('productsGrid');
-  const q = document.getElementById('searchInput').value.trim().toLowerCase();
-
-  const list = state.products.filter(p => {
-    const okCat = state.activeCat === 'all' || Number(p.category_id) === Number(state.activeCat);
-    const okQ = !q
-      || (p.title || '').toLowerCase().includes(q)
-      || (p.description || '').toLowerCase().includes(q)
-      || (p.variant || '').toLowerCase().includes(q);
-    return okCat && okQ;
-  });
-
-  if (!list.length) {
-    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">В этой категории пока нет товаров</div>`;
-    return;
+  function fillAdminCategories() {
+    const sel = document.getElementById('newProdCat');
+    if (!sel) return;
+    sel.innerHTML = state.categories.map(c =>
+      `<option value="${c.id}">${esc(c.name)}</option>`
+    ).join('');
   }
 
-  grid.innerHTML = list.map((p, i) => {
+  function switchTab(tab) {
+    document.getElementById('view-catalog').style.display = tab === 'catalog' ? 'block' : 'none';
+    document.getElementById('view-cart').style.display = tab === 'cart' ? 'block' : 'none';
+    document.getElementById('view-admin').style.display = tab === 'admin' ? 'block' : 'none';
+
+    document.getElementById('nav-catalog').classList.toggle('active', tab === 'catalog');
+    document.getElementById('nav-cart').classList.toggle('active', tab === 'cart');
+    document.getElementById('nav-admin').classList.toggle('active', tab === 'admin');
+
+    if (tab === 'cart') {
+      stopOrderPixelMorph();
+      document.getElementById('orderSuccessBox').style.display = 'none';
+      renderCart();
+    }
+    if (tab === 'admin') fillAdminCategories();
+  }
+
+  function renderCategories() {
+    const bar = document.getElementById('catsBar');
+    const allBtn = `<button class="cat-chip ${state.activeCat === 'all' ? 'active' : ''}" onclick="setCat('all')">Все категории</button>`;
+    const catBtns = state.categories.map(c =>
+      `<button class="cat-chip ${state.activeCat === c.id ? 'active' : ''}" onclick="setCat(${c.id})">${esc(c.name)}</button>`
+    ).join('');
+    bar.innerHTML = allBtn + catBtns;
+  }
+
+  function setCat(id) {
+    state.activeCat = id;
+    renderCategories();
+    renderProducts();
+  }
+
+  function renderProducts() {
+    const grid = document.getElementById('productsGrid');
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+    const list = state.products.filter(p => {
+      const okCat = state.activeCat === 'all' || Number(p.category_id) === Number(state.activeCat);
+      const okQ = !q
+        || (p.title || '').toLowerCase().includes(q)
+        || (p.description || '').toLowerCase().includes(q)
+        || (p.variant || '').toLowerCase().includes(q);
+      return okCat && okQ;
+    });
+
+    if (!list.length) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">В этой категории пока нет товаров</div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map((p, i) => {
+      const cat = state.categories.find(c => Number(c.id) === Number(p.category_id));
+      const inStock = Number(p.stock) > 0;
+      const media = p.image_url
+        ? `<img src="${esc(p.image_url)}" alt="">`
+        : `<span>${esc(p.icon || '📦')}</span>`;
+      const varText = p.variant ? ` · ${esc(p.variant)}` : '';
+
+      return `
+        <div class="prod-card liquid-glass" style="animation-delay:${i * 0.03}s" onclick="openProduct(${p.id})">
+          <div>
+            <div class="prod-media">
+              ${p.badge ? `<span class="prod-badge">${esc(p.badge)}</span>` : ''}
+              ${media}
+              <span class="stock-pill">${inStock ? `В наличии: ${p.stock}` : 'Нет в наличии'}</span>
+            </div>
+            <div class="prod-title">${esc(p.title)}${varText}</div>
+            <div class="prod-cat-lbl">${cat ? esc((cat.icon || '📁') + ' ' + cat.name) : ''}</div>
+          </div>
+          <div class="prod-footer">
+            <div>
+              ${Number(p.old_price) > Number(p.price) ? `<span class="old-price">${formatPrice(p.old_price)}</span>` : ''}
+              <span class="cur-price">${formatPrice(p.price)}</span>
+            </div>
+            <button class="add-btn ${inStock ? '' : 'out'}" onclick="event.stopPropagation(); addToCart(${p.id})">
+              ${inStock ? '+ В заказ' : '—'}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openProduct(id) {
+    const p = state.products.find(x => Number(x.id) === Number(id));
+    if (!p) return;
     const cat = state.categories.find(c => Number(c.id) === Number(p.category_id));
     const inStock = Number(p.stock) > 0;
-    const media = p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : `<span>${esc(p.icon || '📦')}</span>`;
-    const varText = p.variant ? ` · ${esc(p.variant)}` : '';
 
-    return `
-      <div class="prod-card liquid-glass" style="animation-delay:${i * 0.03}s" onclick="openProduct(${p.id})">
-        <div>
-          <div class="prod-media">
-            ${p.badge ? `<span class="prod-badge">${esc(p.badge)}</span>` : ''}
-            ${media}
-            <span class="stock-pill">${inStock ? `В наличии: ${p.stock}` : 'Нет в наличии'}</span>
-          </div>
-          <div class="prod-title">${esc(p.title)}${varText}</div>
-          <div class="prod-cat-lbl">${cat ? esc((cat.icon || '📁') + ' ' + cat.name) : ''}</div>
-        </div>
-        <div class="prod-footer">
+    const media = p.image_url
+      ? `<img src="${esc(p.image_url)}" style="width:100%;height:165px;object-fit:cover;border-radius:18px;margin-bottom:14px;">`
+      : `<div style="height:115px;border-radius:20px;background:linear-gradient(135deg,rgba(0,229,255,.18),rgba(168,85,247,.18),rgba(255,42,133,.18));display:grid;place-items:center;font-size:52px;margin-bottom:14px;">${esc(p.icon || '📦')}</div>`;
+
+    document.getElementById('sheetContent').innerHTML = `
+      ${media}
+      <div style="font-size:12px;color:var(--cyan);font-weight:700;margin-bottom:4px;">
+        ${cat ? esc((cat.icon || '📁') + ' ' + cat.name) : 'Каталог'}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px;">
+        <h3 style="margin:0;font-size:19px;">${esc(p.title)}</h3>
+        <strong style="font-size:18px;color:#fff;white-space:nowrap;">${formatPrice(p.price)}</strong>
+      </div>
+      ${p.variant ? `<div style="font-size:12.5px;color:#e2e8f0;margin-bottom:8px;">Вариант: <b>${esc(p.variant)}</b></div>` : ''}
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+        ${inStock ? `Наличие: ${p.stock} шт.` : 'Сейчас нет в наличии'}
+      </div>
+      <p style="margin:0 0 18px;font-size:13.5px;line-height:1.5;color:#cbd5e1;white-space:pre-line;">
+        ${esc(p.description || 'Описание товара отсутствует.')}
+      </p>
+      <button class="btn-main" ${inStock ? '' : 'disabled'} onclick="addToCart(${p.id}); closeSheet();">
+        ${inStock ? 'Добавить в заказ' : 'Нет в наличии'}
+      </button>
+    `;
+
+    document.getElementById('sheetBackdrop').classList.add('open');
+    document.getElementById('productSheet').classList.add('open');
+  }
+
+  function closeSheet() {
+    document.getElementById('sheetBackdrop').classList.remove('open');
+    document.getElementById('productSheet').classList.remove('open');
+  }
+
+  function updateCartBadges() {
+    const totalQty = Object.values(state.cart).reduce((a, b) => a + b, 0);
+    document.getElementById('cartCount').textContent = totalQty;
+    document.getElementById('navCartBadge').textContent = totalQty;
+  }
+
+  function addToCart(id) {
+    const p = state.products.find(x => Number(x.id) === Number(id));
+    if (!p || Number(p.stock) <= 0) return;
+    const cur = state.cart[id] || 0;
+    if (cur >= Number(p.stock)) {
+      showToast('Больше нет в наличии');
+      return;
+    }
+    state.cart[id] = cur + 1;
+    updateCartBadges();
+    showToast(`Добавлено: ${p.title}`);
+  }
+
+  function changeQty(id, delta) {
+    const p = state.products.find(x => Number(x.id) === Number(id));
+    const maxStock = p ? Number(p.stock) : 999;
+    const next = (state.cart[id] || 0) + delta;
+    if (next <= 0) delete state.cart[id];
+    else state.cart[id] = Math.min(next, maxStock);
+    updateCartBadges();
+    renderCart();
+  }
+
+  function renderCart() {
+    const container = document.getElementById('cartItems');
+    const summary = document.getElementById('cartSummary');
+    const entries = Object.entries(state.cart)
+      .map(([id, qty]) => ({ prod: state.products.find(p => Number(p.id) === Number(id)), qty }))
+      .filter(x => x.prod);
+
+    if (!entries.length) {
+      container.innerHTML = `<div class="empty-state liquid-glass" style="border-radius:20px;">Выберите категорию и добавьте товары в заказ</div>`;
+      summary.style.display = 'none';
+      return;
+    }
+
+    let sum = 0;
+    container.innerHTML = entries.map(({ prod, qty }) => {
+      sum += Number(prod.price) * qty;
+      return `
+        <div class="cart-item liquid-glass">
           <div>
-            ${Number(p.old_price) > Number(p.price) ? `<span class="old-price">${formatPrice(p.old_price)}</span>` : ''}
-            <span class="cur-price">${formatPrice(p.price)}</span>
+            <div style="font-weight:700;font-size:14px;">${esc(prod.icon || '📦')} ${esc(prod.title)}</div>
+            <div style="font-size:12px;color:var(--muted);">${prod.variant ? esc(prod.variant) + ' · ' : ''}${formatPrice(prod.price)} × ${qty}</div>
           </div>
-          <button class="add-btn ${inStock ? '' : 'out'}" onclick="event.stopPropagation(); addToCart(${p.id})">
-            ${inStock ? '+ В заказ' : '—'}
-          </button>
+          <div class="qty-box">
+            <button class="qty-btn" onclick="changeQty(${prod.id}, -1)">−</button>
+            <strong>${qty}</strong>
+            <button class="qty-btn" onclick="changeQty(${prod.id}, 1)">+</button>
+          </div>
         </div>
-      </div>
-    `;
-  }).join('');
-}
+      `;
+    }).join('');
 
-function openProduct(id) {
-  const p = state.products.find(x => Number(x.id) === Number(id));
-  if (!p) return;
-  const cat = state.categories.find(c => Number(c.id) === Number(p.category_id));
-  const inStock = Number(p.stock) > 0;
-  const media = p.image_url
-    ? `<img src="${esc(p.image_url)}" style="width:100%;height:165px;object-fit:cover;border-radius:18px;margin-bottom:14px;">`
-    : `<div style="height:115px;border-radius:20px;background:linear-gradient(135deg,rgba(0,229,255,.18),rgba(168,85,247,.18),rgba(255,42,133,.18));display:grid;place-items:center;font-size:52px;margin-bottom:14px;">${esc(p.icon || '📦')}</div>`;
-
-  document.getElementById('sheetContent').innerHTML = `
-    ${media}
-    <div style="font-size:12px;color:var(--cyan);font-weight:700;margin-bottom:4px;">
-      ${cat ? esc((cat.icon || '📁') + ' ' + cat.name) : 'Каталог'}
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px;">
-      <h3 style="margin:0;font-size:19px;">${esc(p.title)}</h3>
-      <strong style="font-size:18px;color:#fff;white-space:nowrap;">${formatPrice(p.price)}</strong>
-    </div>
-    ${p.variant ? `<div style="font-size:12.5px;color:#e2e8f0;margin-bottom:8px;">Вариант: <b>${esc(p.variant)}</b></div>` : ''}
-    <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">
-      ${inStock ? `Наличие: ${p.stock} шт.` : 'Сейчас нет в наличии'}
-    </div>
-    <p style="margin:0 0 18px;font-size:13.5px;line-height:1.5;color:#cbd5e1;white-space:pre-line;">
-      ${esc(p.description || 'Описание товара отсутствует.')}
-    </p>
-    <button class="btn-main" ${inStock ? '' : 'disabled'} onclick="addToCart(${p.id}); closeSheet();">
-      ${inStock ? 'Добавить в заказ' : 'Нет в наличии'}
-    </button>
-  `;
-  document.getElementById('sheetBackdrop').classList.add('open');
-  document.getElementById('productSheet').classList.add('open');
-}
-
-function closeSheet() {
-  document.getElementById('sheetBackdrop').classList.remove('open');
-  document.getElementById('productSheet').classList.remove('open');
-}
-
-function updateCartBadges() {
-  const totalQty = Object.values(state.cart).reduce((a, b) => a + b, 0);
-  document.getElementById('cartCount').textContent = totalQty;
-  document.getElementById('navCartBadge').textContent = totalQty;
-}
-
-function addToCart(id) {
-  const p = state.products.find(x => Number(x.id) === Number(id));
-  if (!p || Number(p.stock) <= 0) return;
-  const cur = state.cart[id] || 0;
-  if (cur >= Number(p.stock)) {
-    showToast('Больше нет в наличии');
-    return;
-  }
-  state.cart[id] = cur + 1;
-  updateCartBadges();
-  saveLocalCache();
-  showToast(`Добавлено: ${p.title}`);
-}
-
-function changeQty(id, delta) {
-  const p = state.products.find(x => Number(x.id) === Number(id));
-  const maxStock = p ? Number(p.stock) : 999;
-  const next = (state.cart[id] || 0) + delta;
-  if (next <= 0) delete state.cart[id];
-  else state.cart[id] = Math.min(next, maxStock);
-  updateCartBadges();
-  saveLocalCache();
-  renderCart();
-}
-
-function renderCart() {
-  const container = document.getElementById('cartItems');
-  const summary = document.getElementById('cartSummary');
-  const entries = Object.entries(state.cart)
-    .map(([id, qty]) => ({ prod: state.products.find(p => Number(p.id) === Number(id)), qty }))
-    .filter(x => x.prod);
-
-  if (!entries.length) {
-    container.innerHTML = `<div class="empty-state liquid-glass" style="border-radius:20px;">Выберите категорию и добавьте товары в заказ</div>`;
-    if (summary) summary.style.display = 'none';
-    return;
+    document.getElementById('cartTotal').textContent = formatPrice(sum);
+    summary.style.display = 'block';
   }
 
-  let sum = 0;
-  container.innerHTML = entries.map(({ prod, qty }) => {
-    sum += Number(prod.price) * qty;
-    return `
-      <div class="cart-item liquid-glass">
-        <div>
-          <div style="font-weight:700;font-size:14px;">${esc(prod.icon || '📦')} ${esc(prod.title)}</div>
-          <div style="font-size:12px;color:var(--muted);">${prod.variant ? esc(prod.variant) + ' · ' : ''}${formatPrice(prod.price)} × ${qty}</div>
-        </div>
-        <div class="qty-box">
-          <button class="qty-btn" onclick="changeQty(${prod.id}, -1)">−</button>
-          <span style="font-weight:800;min-width:18px;text-align:center;">${qty}</span>
-          <button class="qty-btn" onclick="changeQty(${prod.id}, 1)">+</button>
-        </div>
-      </div>
-    `;
-  }).join('');
+  let orderAnimRaf = null;
+  let orderAnimTimer = null;
 
-  document.getElementById('cartTotal').textContent = formatPrice(sum);
-  if (summary) summary.style.display = 'block';
-}
-
-function stopOrderPixelMorph() {
-  if (orderMorphTimer) { clearInterval(orderMorphTimer); orderMorphTimer = null; }
-  if (orderMorphRaf) { cancelAnimationFrame(orderMorphRaf); orderMorphRaf = null; }
-}
-
-function startOrderPixelMorph(canvas, phaseEl) {
-  stopOrderPixelMorph();
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const size = 264;
-  canvas.width = size * dpr;
-  canvas.height = size * dpr;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-  const grid = 22;
-  const cell = size / grid;
-  const cx = (grid - 1) / 2;
-  const cy = (grid - 1) / 2;
-  const dots = [];
-
-  for (let r = 0; r < grid; r++) {
-    for (let c = 0; c < grid; c++) {
-      const dist = Math.hypot(c - cx, r - cy);
-      if (dist <= 9.6) {
-        const isCheck =
-          (r >= 10 && r <= 13 && c >= 6 && c <= 9 && Math.abs((c - 6) - (r - 10)) <= 1.2) ||
-          (r >= 7 && r <= 13 && c >= 9 && c <= 15 && Math.abs((c - 9) * 1.15 + (r - 13)) <= 1.35);
-        const isRing = dist >= 7.8 && dist <= 9.5;
-        dots.push({
-          homeX: c * cell + cell / 2, homeY: r * cell + cell / 2,
-          x: c * cell + cell / 2, y: r * cell + cell / 2,
-          tx: c * cell + cell / 2, ty: r * cell + cell / 2,
-          isCheck, isRing, phase: (r + c) * 0.25,
-        });
-      }
+  function stopOrderPixelMorph() {
+    if (orderAnimRaf) {
+      cancelAnimationFrame(orderAnimRaf);
+      orderAnimRaf = null;
+    }
+    if (orderAnimTimer) {
+      clearTimeout(orderAnimTimer);
+      orderAnimTimer = null;
     }
   }
 
-  let mode = 'check';
-  const updateTargets = () => {
-    dots.forEach(d => {
-      if (mode === 'check') { d.tx = d.homeX; d.ty = d.homeY; }
-      else {
-        const angle = Math.atan2(d.homeY - size / 2, d.homeX - size / 2);
-        const rad = Math.hypot(d.homeX - size / 2, d.homeY - size / 2);
-        d.tx = size / 2 + Math.cos(angle) * (rad * 0.85);
-        d.ty = size / 2 + Math.sin(angle) * (rad * 0.85);
-      }
-    });
-    if (phaseEl) phaseEl.textContent = mode === 'check' ? 'Заявка оформлена' : 'HUB SHOP · Подтверждено';
-  };
+  const HUB_LOGO_NORM_POINTS = [[0.35,0.27,"rgb(185,120,255)"],[0.3714,0.27,"rgb(185,120,255)"],[0.3929,0.27,"rgb(185,120,255)"],[0.4143,0.27,"rgb(185,120,255)"],[0.4357,0.27,"rgb(185,120,255)"],[0.4571,0.27,"rgb(185,120,255)"],[0.4786,0.27,"rgb(185,120,255)"],[0.5,0.27,"rgb(185,120,255)"],[0.5214,0.27,"rgb(185,120,255)"],[0.5429,0.27,"rgb(185,120,255)"],[0.5643,0.27,"rgb(185,120,255)"],[0.5857,0.27,"rgb(185,120,255)"],[0.6071,0.27,"rgb(185,120,255)"],[0.6286,0.27,"rgb(185,120,255)"],[0.65,0.27,"rgb(185,120,255)"],[0.35,0.27,"rgb(185,120,255)"],[0.345,0.2575,"rgb(185,120,255)"],[0.34,0.245,"rgb(185,120,255)"],[0.335,0.2325,"rgb(185,120,255)"],[0.33,0.22,"rgb(185,120,255)"],[0.325,0.2075,"rgb(185,120,255)"],[0.32,0.195,"rgb(185,120,255)"],[0.315,0.1825,"rgb(185,120,255)"],[0.31,0.17,"rgb(185,120,255)"],[0.31,0.17,"rgb(185,120,255)"],[0.3225,0.1775,"rgb(185,120,255)"],[0.335,0.185,"rgb(185,120,255)"],[0.3475,0.1925,"rgb(185,120,255)"],[0.36,0.2,"rgb(185,120,255)"],[0.3725,0.2075,"rgb(185,120,255)"],[0.385,0.215,"rgb(185,120,255)"],[0.3975,0.2225,"rgb(185,120,255)"],[0.41,0.23,"rgb(185,120,255)"],[0.41,0.23,"rgb(185,120,255)"],[0.419,0.221,"rgb(185,120,255)"],[0.428,0.212,"rgb(185,120,255)"],[0.437,0.203,"rgb(185,120,255)"],[0.446,0.194,"rgb(185,120,255)"],[0.455,0.185,"rgb(185,120,255)"],[0.464,0.176,"rgb(185,120,255)"],[0.473,0.167,"rgb(185,120,255)"],[0.482,0.158,"rgb(185,120,255)"],[0.491,0.149,"rgb(185,120,255)"],[0.5,0.14,"rgb(185,120,255)"],[0.5,0.14,"rgb(185,120,255)"],[0.509,0.149,"rgb(185,120,255)"],[0.518,0.158,"rgb(185,120,255)"],[0.527,0.167,"rgb(185,120,255)"],[0.536,0.176,"rgb(185,120,255)"],[0.545,0.185,"rgb(185,120,255)"],[0.554,0.194,"rgb(185,120,255)"],[0.563,0.203,"rgb(185,120,255)"],[0.572,0.212,"rgb(185,120,255)"],[0.581,0.221,"rgb(185,120,255)"],[0.59,0.23,"rgb(185,120,255)"],[0.59,0.23,"rgb(185,120,255)"],[0.6025,0.2225,"rgb(185,120,255)"],[0.615,0.215,"rgb(185,120,255)"],[0.6275,0.2075,"rgb(185,120,255)"],[0.64,0.2,"rgb(185,120,255)"],[0.6525,0.1925,"rgb(185,120,255)"],[0.665,0.185,"rgb(185,120,255)"],[0.6775,0.1775,"rgb(185,120,255)"],[0.69,0.17,"rgb(185,120,255)"],[0.69,0.17,"rgb(185,120,255)"],[0.685,0.1825,"rgb(185,120,255)"],[0.68,0.195,"rgb(185,120,255)"],[0.675,0.2075,"rgb(185,120,255)"],[0.67,0.22,"rgb(185,120,255)"],[0.665,0.2325,"rgb(185,120,255)"],[0.66,0.245,"rgb(185,120,255)"],[0.655,0.2575,"rgb(185,120,255)"],[0.65,0.27,"rgb(185,120,255)"],[0.24,0.32,"rgb(90,195,255)"],[0.2379,0.335,"rgb(90,195,255)"],[0.2357,0.35,"rgb(90,195,255)"],[0.2336,0.365,"rgb(90,195,255)"],[0.2314,0.38,"rgb(90,195,255)"],[0.2293,0.395,"rgb(90,195,255)"],[0.2271,0.41,"rgb(90,195,255)"],[0.225,0.425,"rgb(90,195,255)"],[0.2229,0.44,"rgb(90,195,255)"],[0.2207,0.455,"rgb(90,195,255)"],[0.2186,0.47,"rgb(90,195,255)"],[0.2164,0.485,"rgb(90,195,255)"],[0.2143,0.5,"rgb(90,195,255)"],[0.2121,0.515,"rgb(90,195,255)"],[0.21,0.53,"rgb(90,195,255)"],[0.39,0.31,"rgb(90,195,255)"],[0.3879,0.325,"rgb(90,195,255)"],[0.3857,0.34,"rgb(90,195,255)"],[0.3836,0.355,"rgb(90,195,255)"],[0.3814,0.37,"rgb(90,195,255)"],[0.3793,0.385,"rgb(90,195,255)"],[0.3771,0.4,"rgb(90,195,255)"],[0.375,0.415,"rgb(90,195,255)"],[0.3729,0.43,"rgb(90,195,255)"],[0.3707,0.445,"rgb(90,195,255)"],[0.3686,0.46,"rgb(90,195,255)"],[0.3664,0.475,"rgb(90,195,255)"],[0.3643,0.49,"rgb(90,195,255)"],[0.3621,0.505,"rgb(90,195,255)"],[0.36,0.52,"rgb(90,195,255)"],[0.22,0.42,"rgb(45,115,245)"],[0.2333,0.4192,"rgb(45,115,245)"],[0.2467,0.4183,"rgb(45,115,245)"],[0.26,0.4175,"rgb(45,115,245)"],[0.2733,0.4167,"rgb(45,115,245)"],[0.2867,0.4158,"rgb(45,115,245)"],[0.3,0.415,"rgb(45,115,245)"],[0.3133,0.4142,"rgb(45,115,245)"],[0.3267,0.4133,"rgb(45,115,245)"],[0.34,0.4125,"rgb(45,115,245)"],[0.3533,0.4117,"rgb(45,115,245)"],[0.3667,0.4108,"rgb(45,115,245)"],[0.38,0.41,"rgb(45,115,245)"],[0.45,0.31,"rgb(90,195,255)"],[0.4483,0.325,"rgb(90,195,255)"],[0.4467,0.34,"rgb(90,195,255)"],[0.445,0.355,"rgb(90,195,255)"],[0.4433,0.37,"rgb(90,195,255)"],[0.4417,0.385,"rgb(90,195,255)"],[0.44,0.4,"rgb(90,195,255)"],[0.4383,0.415,"rgb(90,195,255)"],[0.4367,0.43,"rgb(90,195,255)"],[0.435,0.445,"rgb(90,195,255)"],[0.4333,0.46,"rgb(90,195,255)"],[0.4317,0.475,"rgb(90,195,255)"],[0.43,0.49,"rgb(90,195,255)"],[0.43,0.49,"rgb(45,115,245)"],[0.4387,0.495,"rgb(45,115,245)"],[0.4475,0.5,"rgb(45,115,245)"],[0.4562,0.505,"rgb(45,115,245)"],[0.465,0.51,"rgb(45,115,245)"],[0.4738,0.515,"rgb(45,115,245)"],[0.4825,0.52,"rgb(45,115,245)"],[0.4913,0.525,"rgb(45,115,245)"],[0.5,0.53,"rgb(45,115,245)"],[0.5,0.53,"rgb(45,115,245)"],[0.5088,0.5238,"rgb(45,115,245)"],[0.5175,0.5175,"rgb(45,115,245)"],[0.5262,0.5112,"rgb(45,115,245)"],[0.535,0.505,"rgb(45,115,245)"],[0.5437,0.4988,"rgb(45,115,245)"],[0.5525,0.4925,"rgb(45,115,245)"],[0.5612,0.4862,"rgb(45,115,245)"],[0.57,0.48,"rgb(45,115,245)"],[0.57,0.48,"rgb(90,195,255)"],[0.5717,0.465,"rgb(90,195,255)"],[0.5733,0.45,"rgb(90,195,255)"],[0.575,0.435,"rgb(90,195,255)"],[0.5767,0.42,"rgb(90,195,255)"],[0.5783,0.405,"rgb(90,195,255)"],[0.58,0.39,"rgb(90,195,255)"],[0.5817,0.375,"rgb(90,195,255)"],[0.5833,0.36,"rgb(90,195,255)"],[0.585,0.345,"rgb(90,195,255)"],[0.5867,0.33,"rgb(90,195,255)"],[0.5883,0.315,"rgb(90,195,255)"],[0.59,0.3,"rgb(90,195,255)"],[0.65,0.3,"rgb(90,195,255)"],[0.6479,0.3157,"rgb(90,195,255)"],[0.6457,0.3314,"rgb(90,195,255)"],[0.6436,0.3471,"rgb(90,195,255)"],[0.6414,0.3629,"rgb(90,195,255)"],[0.6393,0.3786,"rgb(90,195,255)"],[0.6371,0.3943,"rgb(90,195,255)"],[0.635,0.41,"rgb(90,195,255)"],[0.6329,0.4257,"rgb(90,195,255)"],[0.6307,0.4414,"rgb(90,195,255)"],[0.6286,0.4571,"rgb(90,195,255)"],[0.6264,0.4729,"rgb(90,195,255)"],[0.6243,0.4886,"rgb(90,195,255)"],[0.6221,0.5043,"rgb(90,195,255)"],[0.62,0.52,"rgb(90,195,255)"],[0.65,0.3,"rgb(90,195,255)"],[0.6638,0.3025,"rgb(90,195,255)"],[0.6775,0.305,"rgb(90,195,255)"],[0.6913,0.3075,"rgb(90,195,255)"],[0.705,0.31,"rgb(90,195,255)"],[0.7188,0.3125,"rgb(90,195,255)"],[0.7325,0.315,"rgb(90,195,255)"],[0.7462,0.3175,"rgb(90,195,255)"],[0.76,0.32,"rgb(90,195,255)"],[0.76,0.32,"rgb(45,115,245)"],[0.7571,0.3314,"rgb(45,115,245)"],[0.7543,0.3429,"rgb(45,115,245)"],[0.7514,0.3543,"rgb(45,115,245)"],[0.7486,0.3657,"rgb(45,115,245)"],[0.7457,0.3771,"rgb(45,115,245)"],[0.7429,0.3886,"rgb(45,115,245)"],[0.74,0.4,"rgb(45,115,245)"],[0.74,0.4,"rgb(45,115,245)"],[0.7262,0.4012,"rgb(45,115,245)"],[0.7125,0.4025,"rgb(45,115,245)"],[0.6987,0.4037,"rgb(45,115,245)"],[0.685,0.405,"rgb(45,115,245)"],[0.6713,0.4062,"rgb(45,115,245)"],[0.6575,0.4075,"rgb(45,115,245)"],[0.6438,0.4088,"rgb(45,115,245)"],[0.63,0.41,"rgb(45,115,245)"],[0.63,0.41,"rgb(90,195,255)"],[0.6456,0.4122,"rgb(90,195,255)"],[0.6611,0.4144,"rgb(90,195,255)"],[0.6767,0.4167,"rgb(90,195,255)"],[0.6922,0.4189,"rgb(90,195,255)"],[0.7078,0.4211,"rgb(90,195,255)"],[0.7233,0.4233,"rgb(90,195,255)"],[0.7389,0.4256,"rgb(90,195,255)"],[0.7544,0.4278,"rgb(90,195,255)"],[0.77,0.43,"rgb(90,195,255)"],[0.77,0.43,"rgb(45,115,245)"],[0.7675,0.44,"rgb(45,115,245)"],[0.765,0.45,"rgb(45,115,245)"],[0.7625,0.46,"rgb(45,115,245)"],[0.76,0.47,"rgb(45,115,245)"],[0.7575,0.48,"rgb(45,115,245)"],[0.755,0.49,"rgb(45,115,245)"],[0.7525,0.5,"rgb(45,115,245)"],[0.75,0.51,"rgb(45,115,245)"],[0.75,0.51,"rgb(90,195,255)"],[0.7356,0.5111,"rgb(90,195,255)"],[0.7211,0.5122,"rgb(90,195,255)"],[0.7067,0.5133,"rgb(90,195,255)"],[0.6922,0.5144,"rgb(90,195,255)"],[0.6778,0.5156,"rgb(90,195,255)"],[0.6633,0.5167,"rgb(90,195,255)"],[0.6489,0.5178,"rgb(90,195,255)"],[0.6344,0.5189,"rgb(90,195,255)"],[0.62,0.52,"rgb(90,195,255)"],[0.81,0.36,"rgb(90,195,255)"],[0.8186,0.3714,"rgb(90,195,255)"],[0.8271,0.3829,"rgb(90,195,255)"],[0.8357,0.3943,"rgb(90,195,255)"],[0.8443,0.4057,"rgb(90,195,255)"],[0.8529,0.4171,"rgb(90,195,255)"],[0.8614,0.4286,"rgb(90,195,255)"],[0.87,0.44,"rgb(90,195,255)"],[0.87,0.36,"rgb(90,195,255)"],[0.8614,0.3714,"rgb(90,195,255)"],[0.8529,0.3829,"rgb(90,195,255)"],[0.8443,0.3943,"rgb(90,195,255)"],[0.8357,0.4057,"rgb(90,195,255)"],[0.8271,0.4171,"rgb(90,195,255)"],[0.8186,0.4286,"rgb(90,195,255)"],[0.81,0.44,"rgb(90,195,255)"],[0.38,0.54,"rgb(255,65,85)"],[0.3656,0.5433,"rgb(255,65,85)"],[0.3511,0.5467,"rgb(255,65,85)"],[0.3367,0.55,"rgb(255,65,85)"],[0.3222,0.5533,"rgb(255,65,85)"],[0.3078,0.5567,"rgb(255,65,85)"],[0.2933,0.56,"rgb(255,65,85)"],[0.2789,0.5633,"rgb(255,65,85)"],[0.2644,0.5667,"rgb(255,65,85)"],[0.25,0.57,"rgb(255,65,85)"],[0.25,0.57,"rgb(215,30,55)"],[0.2486,0.5786,"rgb(215,30,55)"],[0.2471,0.5871,"rgb(215,30,55)"],[0.2457,0.5957,"rgb(215,30,55)"],[0.2443,0.6043,"rgb(215,30,55)"],[0.2429,0.6129,"rgb(215,30,55)"],[0.2414,0.6214,"rgb(215,30,55)"],[0.24,0.63,"rgb(215,30,55)"],[0.24,0.63,"rgb(255,65,85)"],[0.2544,0.6322,"rgb(255,65,85)"],[0.2689,0.6344,"rgb(255,65,85)"],[0.2833,0.6367,"rgb(255,65,85)"],[0.2978,0.6389,"rgb(255,65,85)"],[0.3122,0.6411,"rgb(255,65,85)"],[0.3267,0.6433,"rgb(255,65,85)"],[0.3411,0.6456,"rgb(255,65,85)"],[0.3556,0.6478,"rgb(255,65,85)"],[0.37,0.65,"rgb(255,65,85)"],[0.37,0.65,"rgb(215,30,55)"],[0.3686,0.66,"rgb(215,30,55)"],[0.3671,0.67,"rgb(215,30,55)"],[0.3657,0.68,"rgb(215,30,55)"],[0.3643,0.69,"rgb(215,30,55)"],[0.3629,0.7,"rgb(215,30,55)"],[0.3614,0.71,"rgb(215,30,55)"],[0.36,0.72,"rgb(215,30,55)"],[0.36,0.72,"rgb(255,65,85)"],[0.3444,0.7233,"rgb(255,65,85)"],[0.3289,0.7267,"rgb(255,65,85)"],[0.3133,0.73,"rgb(255,65,85)"],[0.2978,0.7333,"rgb(255,65,85)"],[0.2822,0.7367,"rgb(255,65,85)"],[0.2667,0.74,"rgb(255,65,85)"],[0.2511,0.7433,"rgb(255,65,85)"],[0.2356,0.7467,"rgb(255,65,85)"],[0.22,0.75,"rgb(255,65,85)"],[0.43,0.53,"rgb(255,65,85)"],[0.4277,0.5454,"rgb(255,65,85)"],[0.4254,0.5608,"rgb(255,65,85)"],[0.4231,0.5762,"rgb(255,65,85)"],[0.4208,0.5915,"rgb(255,65,85)"],[0.4185,0.6069,"rgb(255,65,85)"],[0.4162,0.6223,"rgb(255,65,85)"],[0.4138,0.6377,"rgb(255,65,85)"],[0.4115,0.6531,"rgb(255,65,85)"],[0.4092,0.6685,"rgb(255,65,85)"],[0.4069,0.6838,"rgb(255,65,85)"],[0.4046,0.6992,"rgb(255,65,85)"],[0.4023,0.7146,"rgb(255,65,85)"],[0.4,0.73,"rgb(255,65,85)"],[0.56,0.52,"rgb(255,65,85)"],[0.5577,0.5354,"rgb(255,65,85)"],[0.5554,0.5508,"rgb(255,65,85)"],[0.5531,0.5662,"rgb(255,65,85)"],[0.5508,0.5815,"rgb(255,65,85)"],[0.5485,0.5969,"rgb(255,65,85)"],[0.5462,0.6123,"rgb(255,65,85)"],[0.5438,0.6277,"rgb(255,65,85)"],[0.5415,0.6431,"rgb(255,65,85)"],[0.5392,0.6585,"rgb(255,65,85)"],[0.5369,0.6738,"rgb(255,65,85)"],[0.5346,0.6892,"rgb(255,65,85)"],[0.5323,0.7046,"rgb(255,65,85)"],[0.53,0.72,"rgb(255,65,85)"],[0.41,0.62,"rgb(215,30,55)"],[0.424,0.619,"rgb(215,30,55)"],[0.438,0.618,"rgb(215,30,55)"],[0.452,0.617,"rgb(215,30,55)"],[0.466,0.616,"rgb(215,30,55)"],[0.48,0.615,"rgb(215,30,55)"],[0.494,0.614,"rgb(215,30,55)"],[0.508,0.613,"rgb(215,30,55)"],[0.522,0.612,"rgb(215,30,55)"],[0.536,0.611,"rgb(215,30,55)"],[0.55,0.61,"rgb(215,30,55)"],[0.64,0.52,"rgb(255,65,85)"],[0.6338,0.5325,"rgb(255,65,85)"],[0.6275,0.545,"rgb(255,65,85)"],[0.6212,0.5575,"rgb(255,65,85)"],[0.615,0.57,"rgb(255,65,85)"],[0.6088,0.5825,"rgb(255,65,85)"],[0.6025,0.595,"rgb(255,65,85)"],[0.5962,0.6075,"rgb(255,65,85)"],[0.59,0.62,"rgb(255,65,85)"],[0.59,0.62,"rgb(215,30,55)"],[0.5938,0.6325,"rgb(215,30,55)"],[0.5975,0.645,"rgb(215,30,55)"],[0.6012,0.6575,"rgb(215,30,55)"],[0.605,0.67,"rgb(215,30,55)"],[0.6088,0.6825,"rgb(215,30,55)"],[0.6125,0.695,"rgb(215,30,55)"],[0.6162,0.7075,"rgb(215,30,55)"],[0.62,0.72,"rgb(215,30,55)"],[0.62,0.72,"rgb(255,65,85)"],[0.6312,0.7175,"rgb(255,65,85)"],[0.6425,0.715,"rgb(255,65,85)"],[0.6537,0.7125,"rgb(255,65,85)"],[0.665,0.71,"rgb(255,65,85)"],[0.6763,0.7075,"rgb(255,65,85)"],[0.6875,0.705,"rgb(255,65,85)"],[0.6987,0.7025,"rgb(255,65,85)"],[0.71,0.7,"rgb(255,65,85)"],[0.71,0.7,"rgb(215,30,55)"],[0.7137,0.6862,"rgb(215,30,55)"],[0.7175,0.6725,"rgb(215,30,55)"],[0.7212,0.6587,"rgb(215,30,55)"],[0.725,0.645,"rgb(215,30,55)"],[0.7288,0.6312,"rgb(215,30,55)"],[0.7325,0.6175,"rgb(215,30,55)"],[0.7362,0.6038,"rgb(215,30,55)"],[0.74,0.59,"rgb(215,30,55)"],[0.74,0.59,"rgb(255,65,85)"],[0.7275,0.5812,"rgb(255,65,85)"],[0.715,0.5725,"rgb(255,65,85)"],[0.7025,0.5637,"rgb(255,65,85)"],[0.69,0.555,"rgb(255,65,85)"],[0.6775,0.5463,"rgb(255,65,85)"],[0.665,0.5375,"rgb(255,65,85)"],[0.6525,0.5288,"rgb(255,65,85)"],[0.64,0.52,"rgb(255,65,85)"],[0.78,0.52,"rgb(255,65,85)"],[0.7775,0.5358,"rgb(255,65,85)"],[0.775,0.5517,"rgb(255,65,85)"],[0.7725,0.5675,"rgb(255,65,85)"],[0.77,0.5833,"rgb(255,65,85)"],[0.7675,0.5992,"rgb(255,65,85)"],[0.765,0.615,"rgb(255,65,85)"],[0.7625,0.6308,"rgb(255,65,85)"],[0.76,0.6467,"rgb(255,65,85)"],[0.7575,0.6625,"rgb(255,65,85)"],[0.755,0.6783,"rgb(255,65,85)"],[0.7525,0.6942,"rgb(255,65,85)"],[0.75,0.71,"rgb(255,65,85)"],[0.78,0.52,"rgb(255,65,85)"],[0.7943,0.5229,"rgb(255,65,85)"],[0.8086,0.5257,"rgb(255,65,85)"],[0.8229,0.5286,"rgb(255,65,85)"],[0.8371,0.5314,"rgb(255,65,85)"],[0.8514,0.5343,"rgb(255,65,85)"],[0.8657,0.5371,"rgb(255,65,85)"],[0.88,0.54,"rgb(255,65,85)"],[0.88,0.54,"rgb(215,30,55)"],[0.8786,0.5514,"rgb(215,30,55)"],[0.8771,0.5629,"rgb(215,30,55)"],[0.8757,0.5743,"rgb(215,30,55)"],[0.8743,0.5857,"rgb(215,30,55)"],[0.8729,0.5971,"rgb(215,30,55)"],[0.8714,0.6086,"rgb(215,30,55)"],[0.87,0.62,"rgb(215,30,55)"],[0.87,0.62,"rgb(255,65,85)"],[0.8562,0.6212,"rgb(255,65,85)"],[0.8425,0.6225,"rgb(255,65,85)"],[0.8287,0.6238,"rgb(255,65,85)"],[0.815,0.625,"rgb(255,65,85)"],[0.8013,0.6262,"rgb(255,65,85)"],[0.7875,0.6275,"rgb(255,65,85)"],[0.7738,0.6288,"rgb(255,65,85)"],[0.76,0.63,"rgb(255,65,85)"],[0.94,0.5,"rgb(45,115,245)"],[0.9383,0.5383,"rgb(45,115,245)"],[0.9333,0.5764,"rgb(45,115,245)"],[0.925,0.6139,"rgb(45,115,245)"],[0.9135,0.6505,"rgb(45,115,245)"],[0.8988,0.686,"rgb(45,115,245)"],[0.8811,0.72,"rgb(45,115,245)"],[0.8604,0.7524,"rgb(45,115,245)"],[0.8371,0.7828,"rgb(45,115,245)"],[0.8111,0.8111,"rgb(45,115,245)"],[0.7828,0.8371,"rgb(45,115,245)"],[0.7524,0.8604,"rgb(45,115,245)"],[0.72,0.8811,"rgb(45,115,245)"],[0.686,0.8988,"rgb(45,115,245)"],[0.6505,0.9135,"rgb(45,115,245)"],[0.6139,0.925,"rgb(45,115,245)"],[0.5764,0.9333,"rgb(45,115,245)"],[0.5383,0.9383,"rgb(215,30,55)"],[0.5,0.94,"rgb(215,30,55)"],[0.4617,0.9383,"rgb(215,30,55)"],[0.4236,0.9333,"rgb(215,30,55)"],[0.3861,0.925,"rgb(215,30,55)"],[0.3495,0.9135,"rgb(215,30,55)"],[0.314,0.8988,"rgb(215,30,55)"],[0.28,0.8811,"rgb(215,30,55)"],[0.2476,0.8604,"rgb(215,30,55)"],[0.2172,0.8371,"rgb(215,30,55)"],[0.1889,0.8111,"rgb(215,30,55)"],[0.1629,0.7828,"rgb(215,30,55)"],[0.1396,0.7524,"rgb(215,30,55)"],[0.1189,0.72,"rgb(215,30,55)"],[0.1012,0.686,"rgb(215,30,55)"],[0.0865,0.6505,"rgb(215,30,55)"],[0.075,0.6139,"rgb(215,30,55)"],[0.0667,0.5764,"rgb(215,30,55)"],[0.0617,0.5383,"rgb(215,30,55)"],[0.06,0.5,"rgb(215,30,55)"],[0.0617,0.4617,"rgb(215,30,55)"],[0.0667,0.4236,"rgb(215,30,55)"],[0.075,0.3861,"rgb(215,30,55)"],[0.0865,0.3495,"rgb(215,30,55)"],[0.1012,0.314,"rgb(215,30,55)"],[0.1189,0.28,"rgb(215,30,55)"],[0.1396,0.2476,"rgb(215,30,55)"],[0.1629,0.2172,"rgb(215,30,55)"],[0.1889,0.1889,"rgb(215,30,55)"],[0.2172,0.1629,"rgb(215,30,55)"],[0.2476,0.1396,"rgb(215,30,55)"],[0.28,0.1189,"rgb(215,30,55)"],[0.314,0.1012,"rgb(215,30,55)"],[0.3495,0.0865,"rgb(215,30,55)"],[0.3861,0.075,"rgb(215,30,55)"],[0.4236,0.0667,"rgb(215,30,55)"],[0.4617,0.0617,"rgb(215,30,55)"],[0.5,0.06,"rgb(215,30,55)"],[0.5383,0.0617,"rgb(215,30,55)"],[0.5764,0.0667,"rgb(45,115,245)"],[0.6139,0.075,"rgb(45,115,245)"],[0.6505,0.0865,"rgb(45,115,245)"],[0.686,0.1012,"rgb(45,115,245)"],[0.72,0.1189,"rgb(45,115,245)"],[0.7524,0.1396,"rgb(45,115,245)"],[0.7828,0.1629,"rgb(45,115,245)"],[0.8111,0.1889,"rgb(45,115,245)"],[0.8371,0.2172,"rgb(45,115,245)"],[0.8604,0.2476,"rgb(45,115,245)"],[0.8811,0.28,"rgb(45,115,245)"],[0.8988,0.314,"rgb(45,115,245)"],[0.9135,0.3495,"rgb(45,115,245)"],[0.925,0.3861,"rgb(45,115,245)"],[0.9333,0.4236,"rgb(45,115,245)"],[0.9383,0.4617,"rgb(45,115,245)"]];
 
-  updateTargets();
-  orderMorphTimer = setInterval(() => { mode = mode === 'check' ? 'hub' : 'check'; updateTargets(); }, 2400);
-
-  const draw = (t) => {
-    ctx.clearRect(0, 0, size, size);
-    const time = (t || 0) * 0.004;
-    dots.forEach(d => {
-      d.x += (d.tx - d.x) * 0.12;
-      d.y += (d.ty - d.y) * 0.12;
-      const wave = Math.sin(time + d.phase) * 0.5 + 0.5;
-      let color = 'rgba(148, 163, 184, 0.28)';
-      let radius = 2.1;
-      if (mode === 'check' && d.isCheck) { color = `rgba(0, 229, 255, ${0.72 + wave * 0.28})`; radius = 3.1; }
-      else if (mode === 'check' && d.isRing) { color = `rgba(255, 42, 133, ${0.45 + wave * 0.35})`; radius = 2.4; }
-      else if (mode === 'hub') {
-        color = ((d.homeX + d.homeY) % 2) ? `rgba(0, 229, 255, ${0.65 + wave * 0.3})` : `rgba(168, 85, 247, ${0.65 + wave * 0.3})`;
-        radius = 2.7;
-      }
-      ctx.beginPath(); ctx.arc(d.x, d.y, radius, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
-    });
-    orderMorphRaf = requestAnimationFrame(draw);
-  };
-  orderMorphRaf = requestAnimationFrame(draw);
-}
-
-async function submitOrder() {
-  const entries = Object.entries(state.cart)
-    .map(([id, qty]) => ({ prod: state.products.find(p => Number(p.id) === Number(id)), qty }))
-    .filter(x => x.prod);
-  if (!entries.length) return;
-
-  const deliveryType = document.getElementById('deliveryType')?.value || 'pickup';
-  const note = document.getElementById('buyerNote')?.value?.trim() || '';
-  const total = entries.reduce((acc, x) => acc + Number(x.prod.price) * x.qty, 0);
-  const managerStr = resolveManagerContact(state.managerContact);
-
-  const payload = {
-    items: entries.map(({ prod, qty }) => ({ id: prod.id, title: prod.title, variant: prod.variant || '', price: Number(prod.price), qty })),
-    total, delivery_type: deliveryType, note, manager: managerStr, user: tg?.initDataUnsafe?.user || null,
-  };
-
-  try { await fetch('/api/orders', { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(payload) }); } catch (_) {}
-  if (tg?.sendData) { try { tg.sendData(JSON.stringify(payload)); } catch (_) {} }
-
-  state.cart = {};
-  updateCartBadges();
-  saveLocalCache();
-  renderCart();
-
-  const box = document.getElementById('orderSuccessBox');
-  if (!box) return;
-
-  const itemsHtml = entries.map(({ prod, qty }) =>
-    `<div class="order-success-row"><span>${esc(prod.icon || '📦')} ${esc(prod.title)} × ${qty}</span><strong>${formatPrice(Number(prod.price) * qty)}</strong></div>`
-  ).join('');
-
-  const orderLines = [
-    `Новый заказ в HUB SHOP`,
-    `Способ: ${deliveryType === 'delivery' ? 'Доставка' : 'Самовывоз'}`,
-    ...entries.map(({ prod, qty }) => `• ${prod.title}${prod.variant ? ` (${prod.variant})` : ''} — ${qty} шт. (${formatPrice(Number(prod.price) * qty)})`),
-    `Итого: ${formatPrice(total)}`,
-    note ? `Комментарий: ${note}` : '',
-  ].filter(Boolean).join('\n');
-
-  const cleanUsername = managerStr.replace(/^@/, '');
-  const tgShareUrl = /^[a-zA-Z0-9_]{3,}$/.test(cleanUsername)
-    ? `https://t.me/${encodeURIComponent(cleanUsername)}?text=${encodeURIComponent(orderLines)}`
-    : `https://t.me/share/url?url=${encodeURIComponent('https://t.me')}&text=${encodeURIComponent(orderLines)}`;
-
-  box.innerHTML = `
-    <div class="order-success-card liquid-glass">
-      <div class="pixel-morph-stage">
-        <canvas id="orderPixelCanvas" class="pixel-canvas"></canvas>
-        <div id="orderPixelPhase" class="pixel-phase-pill">Заявка оформлена</div>
-      </div>
-      <h3 class="order-success-title">Заказ сформирован!</h3>
-      <p class="order-success-sub">Менеджер: <b>${esc(managerStr)}</b><br>Способ: <b>${deliveryType === 'delivery' ? 'Доставка' : 'Самовывоз'}</b></p>
-      <div class="order-success-items">
-        ${itemsHtml}
-        <div class="order-success-row" style="border-top:1px solid rgba(255,255,255,0.1);margin-top:6px;padding-top:8px;">
-          <span>Итого</span><strong style="color:var(--cyan);">${formatPrice(total)}</strong>
-        </div>
-      </div>
-      <a href="${tgShareUrl}" target="_blank" rel="noopener noreferrer" class="btn-main" style="display:block;text-decoration:none;margin-bottom:10px;">Написать менеджеру в Telegram</a>
-      <button class="qty-btn" style="width:100%;height:38px;" onclick="switchTab('catalog')">Вернуться в каталог</button>
-    </div>
-  `;
-  box.style.display = 'block';
-  startOrderPixelMorph(document.getElementById('orderPixelCanvas'), document.getElementById('orderPixelPhase'));
-  showToast('Заказ готов к отправке менеджеру');
-}
-
-async function createCategory() {
-  const icon = document.getElementById('newCatIcon').value.trim() || '📁';
-  const name = document.getElementById('newCatName').value.trim();
-  if (!name) { showToast('Введите название категории'); return; }
-
-  let created = null;
-  try {
-    const res = await fetch('/api/categories', { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify({ icon, name }) });
-    if (res.ok) { const data = await res.json(); created = data.category || (data.id ? data : null); }
-  } catch (_) {}
-
-  state.categories.push(created || { id: Date.now(), icon, name });
-  saveLocalCache();
-  document.getElementById('newCatName').value = '';
-  fillAdminCategories();
-  renderCategories();
-  showToast('Категория добавлена');
-}
-
-async function createProduct() {
-  const catSelect = document.getElementById('newProdCat');
-  const rawCat = catSelect ? catSelect.value : '';
-  const category_id = rawCat !== '' && !Number.isNaN(Number(rawCat)) ? Number(rawCat) : null;
-  const icon = document.getElementById('newProdIcon').value.trim() || '📦';
-  const title = document.getElementById('newProdTitle').value.trim();
-  const variant = document.getElementById('newProdVariant').value.trim();
-  const price = Number(document.getElementById('newProdPrice').value || 0);
-  const stock = Number(document.getElementById('newProdStock').value || 0);
-  const description = document.getElementById('newProdDesc').value.trim();
-
-  if (!title) { showToast('Введите название товара'); return; }
-  const payload = { category_id, icon, title, variant, price, stock, description };
-  let created = null;
-
-  try {
-    const res = await fetch('/api/products', { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(payload) });
-    if (res.ok) { const data = await res.json(); created = data.product || (data.id ? data : null); }
-  } catch (_) {}
-
-  const finalProduct = created
-    ? {
-        ...payload, ...created,
-        id: created.id ?? Date.now(),
-        category_id: created.category_id ?? created.categoryId ?? payload.category_id,
-        price: created.price ?? payload.price,
-        stock: created.stock ?? payload.stock,
-      }
-    : { id: Date.now(), ...payload };
-
-  state.products.unshift(finalProduct);
-  saveLocalCache();
-
-  if (state.activeCat !== 'all' && finalProduct.category_id !== null && Number(finalProduct.category_id) !== Number(state.activeCat)) {
-    state.activeCat = 'all';
-    renderCategories();
+  function sampleLogoPoints(w, h, step) {
+    const iw = Math.round(w);
+    const ih = Math.round(h);
+    const ist = Math.max(2, Math.round(step));
+    const pts = [];
+    for (let i = 0; i < HUB_LOGO_NORM_POINTS.length; i++) {
+      const [nx, ny, col] = HUB_LOGO_NORM_POINTS[i];
+      const px = nx * iw + (Math.random() - 0.5) * (ist * 0.6);
+      const py = ny * ih + (Math.random() - 0.5) * (ist * 0.6);
+      pts.push({ x: px, y: py, color: col });
+    }
+    return pts;
   }
 
-  document.getElementById('newProdTitle').value = '';
-  document.getElementById('newProdVariant').value = '';
-  document.getElementById('newProdPrice').value = '';
-  document.getElementById('newProdDesc').value = '';
+  function sampleManagerHandlePoints(managerHandle, w, h, step) {
+    const iw = Math.round(w);
+    const ih = Math.round(h);
+    const ist = Math.max(2, Math.round(step));
+    const clean = (managerHandle || "@manager").trim() || "@manager";
+    const text = clean.startsWith("@") ? clean : `@${clean}`;
 
-  renderProducts();
-  switchTab('catalog');
-  showToast('Товар добавлен');
-}
+    const off = document.createElement("canvas");
+    off.width = iw;
+    off.height = ih;
+    const octx = off.getContext("2d");
+    octx.clearRect(0, 0, iw, ih);
 
-loadCatalog();
+    let fontSize = Math.floor(Math.min(iw, ih) * 0.22);
+    octx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Display", Arial, sans-serif`;
+    const maxWidth = iw * 0.86;
+    while (fontSize > 12 && octx.measureText(text).width > maxWidth) {
+      fontSize -= 1;
+      octx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Display", Arial, sans-serif`;
+    }
+
+    octx.textAlign = "center";
+    octx.textBaseline = "middle";
+    octx.fillStyle = "#ffffff";
+    octx.fillText(text, iw * 0.5, ih * 0.5);
+
+    const img = octx.getImageData(0, 0, iw, ih).data;
+    const pts = [];
+    for (let y = ist; y < ih - ist; y += ist) {
+      for (let x = ist; x < iw - ist; x += ist) {
+        const idx = (y * iw + x) * 4;
+        if (img[idx + 3] > 60) {
+          const jx = x + (Math.random() - 0.5) * (ist * 0.45);
+          const jy = y + (Math.random() - 0.5) * (ist * 0.45);
+          const isAccent = x > iw * 0.55;
+          pts.push({
+            x: jx,
+            y: jy,
+            color: isAccent ? "rgba(238, 154, 226, 0.96)" : "rgba(244, 247, 252, 0.96)",
+          });
+        }
+      }
+    }
+    return pts;
+  }
+
+  function startOrderPixelMorph(managerHandle) {
+    stopOrderPixelMorph();
+    const canvas = document.getElementById("orderPixelCanvas");
+    const phaseEl = document.getElementById("pixelPhaseLabel");
+    if (!canvas) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(canvas.clientWidth || 264);
+    const h = Math.round(canvas.clientHeight || 264);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const step = 4;
+    const logoPts = sampleLogoPoints(w, h, step);
+    const handlePts = sampleManagerHandlePoints(managerHandle, w, h, step);
+    const count = Math.max(logoPts.length, handlePts.length, 320);
+
+    const particles = Array.from({ length: count }, (_, i) => {
+      const lp = logoPts.length
+        ? logoPts[i % logoPts.length]
+        : { x: w * 0.5, y: h * 0.5, color: "rgba(241, 245, 249, 0.92)" };
+      const hp = handlePts.length
+        ? handlePts[i % handlePts.length]
+        : { x: w * 0.5, y: h * 0.5, color: "rgba(236, 152, 224, 0.95)" };
+
+      const angle = Math.random() * Math.PI * 2;
+      const rad = 18 + Math.random() * (Math.min(w, h) * 0.44);
+      const sx = w * 0.5 + Math.cos(angle) * rad;
+      const sy = h * 0.5 + Math.sin(angle) * rad;
+      const isPinkParticle = Math.random() < 0.25;
+
+      return {
+        x: sx,
+        y: sy,
+        sx,
+        sy,
+        lx: lp.x,
+        ly: lp.y,
+        lcolor: lp.color,
+        hx: hp.x,
+        hy: hp.y,
+        hcolor: hp.color,
+        fromX: sx,
+        fromY: sy,
+        driftAngle: angle,
+        driftRadius: rad,
+        driftSpeed: (0.004 + Math.random() * 0.008) * (i % 2 === 0 ? 1 : -1),
+        size: 1.8 + Math.random() * 1.4,
+        scatterColor: isPinkParticle ? "rgba(226, 148, 218, 0.82)" : "rgba(220, 226, 236, 0.72)",
+        stagger: (i % 35) * 0.012,
+      };
+    });
+
+    let phase = "scatter";
+    let phaseStart = performance.now();
+
+    function syncFromCurrentPos() {
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].fromX = particles[i].x;
+        particles[i].fromY = particles[i].y;
+      }
+    }
+
+    function setPhase(nextPhase, durationMs, labelText) {
+      if (orderAnimTimer) clearTimeout(orderAnimTimer);
+      phase = nextPhase;
+      phaseStart = performance.now();
+      syncFromCurrentPos();
+      if (phaseEl && labelText) phaseEl.textContent = labelText;
+
+      if (durationMs > 0) {
+        orderAnimTimer = setTimeout(() => {
+          if (phase === "scatter") {
+            setPhase("to_logo", 1250, "Собираем логотип...");
+          } else if (phase === "to_logo") {
+            setPhase("hold_logo", 1350, "Логотип готов");
+          } else if (phase === "hold_logo") {
+            setPhase("to_manager", 1250, "Переводим в менеджера...");
+          } else if (phase === "to_manager") {
+            setPhase("hold_manager", 1600, "Заявка принята");
+          } else if (phase === "hold_manager") {
+            setPhase("scatter", 1100, "Собираем заявку...");
+          }
+        }, durationMs);
+      }
+    }
+
+    setPhase("scatter", 1100, "Собираем заявку...");
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function frame(now) {
+      ctx.clearRect(0, 0, w, h);
+      const elapsedSec = (now - phaseStart) / 1000;
+
+      const glow = ctx.createRadialGradient(w * 0.5, h * 0.5, 6, w * 0.5, h * 0.5, w * 0.45);
+      glow.addColorStop(0, "rgba(235, 185, 232, 0.08)");
+      glow.addColorStop(0.6, "rgba(255, 255, 255, 0.02)");
+      glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        let fill = p.scatterColor;
+
+        if (phase === "scatter") {
+          p.driftAngle += p.driftSpeed;
+          const pulse = 0.86 + Math.sin(now * 0.002 + i) * 0.14;
+          const tx = w * 0.5 + Math.cos(p.driftAngle) * p.driftRadius * pulse;
+          const ty = h * 0.5 + Math.sin(p.driftAngle) * p.driftRadius * pulse;
+          p.x += (tx - p.x) * 0.12;
+          p.y += (ty - p.y) * 0.12;
+          fill = p.scatterColor;
+        } else if (phase === "to_logo") {
+          const rawT = (elapsedSec - p.stagger) / 0.85;
+          const t = Math.min(1, Math.max(0, rawT));
+          const e = easeInOutCubic(t);
+          const wave = Math.sin(e * Math.PI) * (1 - e) * 10;
+          p.x = p.fromX + (p.lx - p.fromX) * e + Math.cos(p.driftAngle) * wave;
+          p.y = p.fromY + (p.ly - p.fromY) * e + Math.sin(p.driftAngle) * wave;
+          fill = t > 0.52 ? p.lcolor : p.scatterColor;
+        } else if (phase === "hold_logo") {
+          const jx = p.lx + Math.sin(now * 0.0045 + i * 1.3) * 0.65;
+          const jy = p.ly + Math.cos(now * 0.0045 + i * 1.7) * 0.65;
+          p.x += (jx - p.x) * 0.25;
+          p.y += (jy - p.y) * 0.25;
+          fill = p.lcolor;
+        } else if (phase === "to_manager") {
+          const rawT = (elapsedSec - p.stagger) / 0.85;
+          const t = Math.min(1, Math.max(0, rawT));
+          const e = easeInOutCubic(t);
+          const arcY = -Math.sin(e * Math.PI) * 14;
+          p.x = p.fromX + (p.hx - p.fromX) * e;
+          p.y = p.fromY + (p.hy - p.fromY) * e + arcY;
+          fill = t > 0.5 ? p.hcolor : p.lcolor;
+        } else {
+          const jx = p.hx + Math.sin(now * 0.004 + i) * 0.55;
+          const jy = p.hy + Math.cos(now * 0.004 + i) * 0.55;
+          p.x += (jx - p.x) * 0.25;
+          p.y += (jy - p.y) * 0.25;
+          fill = p.hcolor;
+        }
+
+        ctx.fillStyle = fill;
+        ctx.fillRect(
+          Math.round(p.x - p.size * 0.5),
+          Math.round(p.y - p.size * 0.5),
+          Math.ceil(p.size),
+          Math.ceil(p.size)
+        );
+      }
+
+      orderAnimRaf = requestAnimationFrame(frame);
+    }
+
+    orderAnimRaf = requestAnimationFrame(frame);
+  }
+
+  function renderOrderSuccess(itemsList, totalVal, deliveryType) {
+    const box = document.getElementById('orderSuccessBox');
+    const rowsHtml = itemsList.map(it => `
+      <div class="order-success-row">
+        <span>${esc(it.title)}${it.variant ? ' · ' + esc(it.variant) : ''} × ${it.qty}</span>
+        <strong>${formatPrice(it.sum)}</strong>
+      </div>
+    `).join('');
+
+    box.innerHTML = `
+      <div class="order-success-card liquid-glass">
+        <div class="pixel-morph-stage">
+          <canvas id="orderPixelCanvas" class="pixel-canvas"></canvas>
+          <span id="pixelPhaseLabel" class="pixel-phase-pill">Собираем заявку...</span>
+        </div>
+        <h3 class="order-success-title">Заказ оформлен!</h3>
+        <p class="order-success-sub">
+          Заявка отправлена менеджеру в Telegram (${deliveryType === 'delivery' ? 'Доставка' : 'Самовывоз'}).
+        </p>
+        <div class="order-success-items">
+          ${rowsHtml}
+          <div class="order-success-row" style="border-top:1px solid rgba(255,255,255,0.1);margin-top:6px;padding-top:8px;">
+            <span style="color:var(--muted);">Итого:</span>
+            <strong style="color:var(--cyan);font-size:15px;">${formatPrice(totalVal)}</strong>
+          </div>
+        </div>
+        <button class="btn-main" onclick="document.getElementById('orderSuccessBox').style.display='none'; switchTab('catalog');">
+          Вернуться в каталог
+        </button>
+      </div>
+    `;
+    box.style.display = 'block';
+    startOrderPixelMorph(state.managerContact);
+  }
+
+  async function submitOrder() {
+    const entries = Object.entries(state.cart)
+      .map(([id, qty]) => ({ prod: state.products.find(p => Number(p.id) === Number(id)), qty }))
+      .filter(x => x.prod);
+    if (!entries.length) return;
+
+    const note = document.getElementById('buyerNote').value.trim();
+    const deliveryType = document.getElementById('deliveryType').value;
+    const uid = tg?.initDataUnsafe?.user?.id || 0;
+    const itemsPayload = entries.map(({ prod, qty }) => ({
+      id: prod.id,
+      title: prod.title,
+      price: prod.price,
+      qty,
+    }));
+    const localSum = entries.reduce((acc, { prod, qty }) => acc + Number(prod.price) * qty, 0);
+
+    try {
+      const res = await fetch('/api/order', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          items: itemsPayload,
+          note,
+          delivery_type: deliveryType,
+          user_id: uid,
+          init_data: tg?.initData || '',
+        }),
+      });
+      if (!res.ok) {
+        showToast('Ошибка при оформлении заказа');
+        return;
+      }
+      const resultData = await res.json().catch(() => ({}));
+      const orderedSnapshot = entries.map(({ prod, qty }) => ({
+        title: prod.title,
+        variant: prod.variant || '',
+        qty,
+        sum: Number(prod.price) * qty,
+      }));
+      state.cart = {};
+      updateCartBadges();
+      document.getElementById('cartSummary').style.display = 'none';
+      document.getElementById('cartItems').innerHTML = '';
+      renderOrderSuccess(orderedSnapshot, resultData.total || localSum, deliveryType);
+      await loadCatalog();
+      showToast('Заказ отправлен менеджеру!');
+    } catch (e) {
+      showToast('Ошибка сети при отправке заказа');
+    }
+  }
+
+  async function createCategory() {
+    const name = document.getElementById('newCatName').value.trim();
+    const icon = document.getElementById('newCatIcon').value.trim() || '📁';
+    if (!name) {
+      showToast('Введите название категории');
+      return;
+    }
+    const res = await fetch('/api/admin/category', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ name, icon, sort_order: 10 }),
+    });
+    if (res.ok) {
+      document.getElementById('newCatName').value = '';
+      await loadCatalog();
+      showToast('Категория добавлена');
+    } else {
+      showToast('Не удалось добавить категорию');
+    }
+  }
+
+  async function createProduct() {
+    const category_id = Number(document.getElementById('newProdCat').value || 0);
+    const icon = document.getElementById('newProdIcon').value.trim() || '📦';
+    const title = document.getElementById('newProdTitle').value.trim();
+    const variant = document.getElementById('newProdVariant').value.trim();
+    const price = Number(document.getElementById('newProdPrice').value || 0);
+    const stock = Number(document.getElementById('newProdStock').value || 10);
+    const description = document.getElementById('newProdDesc').value.trim();
+    if (!title) {
+      showToast('Введите название товара');
+      return;
+    }
+    const res = await fetch('/api/admin/product', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ category_id, icon, title, variant, price, stock, description }),
+    });
+    if (res.ok) {
+      document.getElementById('newProdTitle').value = '';
+      document.getElementById('newProdVariant').value = '';
+      document.getElementById('newProdPrice').value = '';
+      document.getElementById('newProdDesc').value = '';
+      await loadCatalog();
+      switchTab('catalog');
+      showToast('Товар добавлен в категорию');
+    } else {
+      showToast('Не удалось добавить товар');
+    }
+  }
+
+  document.getElementById('shopSubtitle').textContent = `Менеджер: ${state.managerContact}`;
+  loadCatalog();
 </script>
 </body>
 </html>
