@@ -7,14 +7,14 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
-    --bg-deep: #050814;
+    --bg-deep: #040714;
     --cyan: #00e5ff;
     --indigo: #4f46e5;
-    --purple: #9d4edd;
+    --purple: #a855f7;
     --pink: #ff2a85;
-    --glass-bg: rgba(16, 23, 52, 0.52);
-    --glass-strong: rgba(16, 23, 54, 0.84);
-    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-bg: rgba(13, 20, 48, 0.50);
+    --glass-strong: rgba(11, 17, 42, 0.88);
+    --glass-border: rgba(255, 255, 255, 0.16);
     --text: #f8fafc;
     --muted: #94a3b8;
   }
@@ -31,64 +31,198 @@
     color: var(--text);
     min-height: 100vh;
     overflow-x: hidden;
-    padding-bottom: 92px;
+    padding-bottom: 96px;
   }
 
+  @keyframes pulseRing {
+    0% { transform: scale(0.75); opacity: 0.9; }
+    100% { transform: scale(1.65); opacity: 0; }
+  }
+
+  @keyframes checkPop {
+    0% { transform: scale(0.3) rotate(-18deg); opacity: 0; }
+    65% { transform: scale(1.14) rotate(4deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .order-success-card {
+    border-radius: 24px;
+    padding: 24px 18px;
+    text-align: center;
+    margin-top: 10px;
+    animation: cardIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow: hidden;
+  }
+
+  .success-badge-wrap {
+    position: relative;
+    width: 74px;
+    height: 74px;
+    margin: 0 auto 14px;
+    display: grid;
+    place-items: center;
+  }
+
+  .success-pulse {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 229, 255, 0.45), rgba(255, 42, 133, 0.25), transparent 72%);
+    animation: pulseRing 1.6s ease-out infinite;
+  }
+
+  .success-check {
+    position: relative;
+    z-index: 1;
+    width: 64px;
+    height: 64px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, var(--cyan), var(--indigo), var(--purple), var(--pink));
+    background-size: 240% 240%;
+    animation: iridFlow 4s ease infinite, checkPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    display: grid;
+    place-items: center;
+    font-size: 30px;
+    box-shadow: 0 10px 26px rgba(0, 229, 255, 0.35);
+  }
+
+  .order-success-title {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .order-success-sub {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .order-success-items {
+    text-align: left;
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    background: rgba(7, 11, 28, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 13px;
+  }
+
+  .order-success-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 0;
+  }
+
+  .pixel-morph-stage {
+    position: relative;
+    width: 100%;
+    height: 124px;
+    margin: 2px auto 14px;
+    border-radius: 20px;
+    background: radial-gradient(circle at 50% 50%, rgba(0, 229, 255, 0.14), rgba(7, 11, 28, 0.75) 75%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+  }
+
+  .pixel-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .pixel-phase-pill {
+    position: absolute;
+    bottom: 8px;
+    right: 10px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #e2e8f0;
+    background: rgba(5, 8, 22, 0.72);
+    border: 1px solid rgba(0, 229, 255, 0.35);
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+  }
+
+  /* Переливающийся жидкий фон в цветах аватара HUB SHOP */
   .aurora {
     position: fixed;
     inset: 0;
     z-index: -1;
     overflow: hidden;
-    background: radial-gradient(circle at 50% 0%, #0d1638 0%, #050814 75%);
+    background: radial-gradient(circle at 50% 0%, #101b46 0%, #040714 76%);
   }
 
   .orb {
     position: absolute;
     border-radius: 50%;
-    filter: blur(78px);
-    opacity: 0.52;
-    animation: floatOrb 14s ease-in-out infinite alternate;
+    filter: blur(82px);
+    opacity: 0.58;
+    animation: floatOrb 13s ease-in-out infinite alternate;
   }
 
   .orb-1 {
-    width: 290px; height: 290px;
-    top: -65px; left: -65px;
-    background: radial-gradient(circle, var(--cyan), transparent 70%);
+    width: 310px; height: 310px;
+    top: -70px; left: -70px;
+    background: radial-gradient(circle, var(--cyan), transparent 72%);
   }
 
   .orb-2 {
-    width: 320px; height: 320px;
-    top: 24%; right: -90px;
-    background: radial-gradient(circle, var(--pink), transparent 70%);
+    width: 340px; height: 340px;
+    top: 22%; right: -95px;
+    background: radial-gradient(circle, var(--pink), var(--purple), transparent 72%);
     animation-delay: -4s;
   }
 
   .orb-3 {
-    width: 310px; height: 310px;
-    bottom: -55px; left: 12%;
-    background: radial-gradient(circle, var(--purple), var(--indigo), transparent 70%);
+    width: 330px; height: 330px;
+    bottom: -65px; left: 10%;
+    background: radial-gradient(circle, var(--indigo), var(--cyan), transparent 72%);
     animation-delay: -8s;
   }
 
   @keyframes floatOrb {
-    0% { transform: translate(0, 0) scale(1); }
-    50% { transform: translate(22px, -18px) scale(1.07); }
-    100% { transform: translate(-18px, 24px) scale(0.96); }
+    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    50% { transform: translate(24px, -20px) scale(1.08) rotate(8deg); }
+    100% { transform: translate(-20px, 24px) scale(0.95) rotate(-8deg); }
+  }
+
+  @keyframes iridFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes shineSweep {
+    0% { left: -65%; }
+    42%, 100% { left: 145%; }
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
   .liquid-glass {
+    position: relative;
     background: var(--glass-bg);
-    backdrop-filter: blur(22px) saturate(165%);
-    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    backdrop-filter: blur(24px) saturate(175%);
+    -webkit-backdrop-filter: blur(24px) saturate(175%);
     border: 1px solid var(--glass-border);
     box-shadow:
-      0 12px 32px rgba(0, 0, 0, 0.42),
-      inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      inset 0 -1px 0 rgba(0, 229, 255, 0.12);
+      0 14px 34px rgba(0, 0, 0, 0.45),
+      inset 0 1px 1px rgba(255, 255, 255, 0.26),
+      inset 0 -1px 2px rgba(0, 229, 255, 0.14);
   }
 
   .container {
-    max-width: 540px;
+    max-width: 560px;
     margin: 0 auto;
     padding: 14px 16px;
   }
@@ -98,7 +232,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 12px 14px;
-    border-radius: 22px;
+    border-radius: 24px;
     margin-bottom: 14px;
     position: sticky;
     top: 10px;
@@ -112,37 +246,32 @@
   }
 
   .avatar-ring {
-    width: 42px;
-    height: 42px;
-    border-radius: 15px;
+    width: 44px;
+    height: 44px;
+    border-radius: 16px;
     padding: 2px;
-    background: linear-gradient(135deg, var(--cyan), var(--indigo), var(--pink));
-    background-size: 200% 200%;
-    animation: gradientShift 5s ease infinite;
-    box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
+    background: linear-gradient(135deg, var(--cyan), var(--indigo), var(--purple), var(--pink));
+    background-size: 240% 240%;
+    animation: iridFlow 4.5s ease infinite;
+    box-shadow: 0 0 22px rgba(0, 229, 255, 0.35), 0 0 24px rgba(255, 42, 133, 0.25);
   }
 
   .avatar-inner {
     width: 100%;
     height: 100%;
-    border-radius: 13px;
-    background: #090e24;
+    border-radius: 14px;
+    background: #070c22;
     display: grid;
     place-items: center;
     font-weight: 900;
-    font-size: 14px;
+    font-size: 13.5px;
+    letter-spacing: 0.4px;
   }
 
   .avatar-inner span {
-    background: linear-gradient(90deg, var(--cyan), #fff, var(--pink));
+    background: linear-gradient(90deg, var(--cyan), #ffffff, var(--pink));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-  }
-
-  @keyframes gradientShift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
   }
 
   .brand-title {
@@ -150,16 +279,16 @@
     font-size: 16px;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
   }
 
   .badge-store {
     font-size: 10px;
-    padding: 2px 7px;
+    padding: 2px 8px;
     border-radius: 99px;
-    background: rgba(0, 229, 255, 0.16);
-    border: 1px solid rgba(0, 229, 255, 0.35);
-    color: var(--cyan);
+    background: linear-gradient(90deg, rgba(0, 229, 255, 0.22), rgba(255, 42, 133, 0.22));
+    border: 1px solid rgba(0, 229, 255, 0.45);
+    color: #fff;
     font-weight: 700;
   }
 
@@ -174,41 +303,40 @@
     gap: 7px;
     padding: 9px 14px;
     border-radius: 99px;
-    background: linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(255, 42, 133, 0.18));
-    border: 1px solid rgba(0, 229, 255, 0.38);
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(168, 85, 247, 0.22), rgba(255, 42, 133, 0.22));
+    background-size: 200% 200%;
+    animation: iridFlow 5s ease infinite;
+    border: 1px solid rgba(255, 255, 255, 0.26);
     font-weight: 800;
     font-size: 13px;
     cursor: pointer;
     transition: transform 0.16s ease;
   }
 
-  .cart-pill:active { transform: scale(0.95); }
+  .cart-pill:active { transform: scale(0.94); }
 
   .hero-banner {
     position: relative;
-    border-radius: 24px;
+    border-radius: 26px;
     padding: 18px;
     margin-bottom: 14px;
     overflow: hidden;
-    background: linear-gradient(135deg, rgba(0, 229, 255, 0.16), rgba(79, 70, 229, 0.24), rgba(255, 42, 133, 0.2));
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(79, 70, 229, 0.25), rgba(255, 42, 133, 0.22));
+    background-size: 220% 220%;
+    animation: iridFlow 8s ease infinite;
+    border: 1px solid rgba(255, 255, 255, 0.2);
   }
 
   .hero-banner::after {
     content: "";
     position: absolute;
     top: -50%;
-    left: -60%;
+    left: -65%;
     width: 45%;
     height: 200%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
     transform: rotate(25deg);
-    animation: shineSweep 6s infinite;
-  }
-
-  @keyframes shineSweep {
-    0% { left: -60%; }
-    40%, 100% { left: 140%; }
+    animation: shineSweep 5.5s infinite;
   }
 
   .hero-title {
@@ -220,7 +348,7 @@
   .hero-desc {
     margin: 0;
     font-size: 12.5px;
-    color: #cbd5e1;
+    color: #e2e8f0;
   }
 
   .search-wrap {
@@ -232,17 +360,18 @@
     width: 100%;
     padding: 12px 16px 12px 40px;
     border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(14, 20, 46, 0.62);
-    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(12, 18, 44, 0.68);
+    backdrop-filter: blur(18px);
     color: #fff;
     font-size: 14px;
     outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
   }
 
   .search-input:focus {
     border-color: var(--cyan);
-    box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.15);
+    box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.18), 0 0 18px rgba(255, 42, 133, 0.18);
   }
 
   .search-icon {
@@ -250,7 +379,7 @@
     left: 14px;
     top: 50%;
     transform: translateY(-50%);
-    opacity: 0.65;
+    opacity: 0.7;
   }
 
   .cats-scroll {
@@ -269,21 +398,25 @@
     align-items: center;
     gap: 6px;
     padding: 9px 14px;
-    border-radius: 15px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    background: rgba(15, 23, 54, 0.58);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     color: #cbd5e1;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.22s ease;
   }
 
   .cat-chip.active {
-    background: linear-gradient(135deg, rgba(0, 229, 255, 0.25), rgba(255, 42, 133, 0.25));
-    border-color: rgba(0, 229, 255, 0.55);
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.28), rgba(168, 85, 247, 0.26), rgba(255, 42, 133, 0.28));
+    background-size: 200% 200%;
+    animation: iridFlow 4s ease infinite;
+    border-color: rgba(0, 229, 255, 0.65);
     color: #fff;
-    box-shadow: 0 6px 18px rgba(0, 229, 255, 0.2);
+    box-shadow: 0 8px 20px rgba(0, 229, 255, 0.22);
+    transform: translateY(-1px);
   }
 
   .products-grid {
@@ -299,22 +432,23 @@
     flex-direction: column;
     justify-content: space-between;
     cursor: pointer;
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s;
-    animation: cardIn 0.32s ease backwards;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s, box-shadow 0.22s;
+    animation: cardIn 0.34s ease backwards;
   }
 
-  @keyframes cardIn {
-    from { opacity: 0; transform: translateY(10px) scale(0.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+  .prod-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(0, 229, 255, 0.45);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 229, 255, 0.14);
   }
 
-  .prod-card:active { transform: scale(0.97); border-color: var(--cyan); }
+  .prod-card:active { transform: scale(0.97); border-color: var(--pink); }
 
   .prod-media {
     height: 112px;
     border-radius: 16px;
-    background: linear-gradient(135deg, rgba(0, 229, 255, 0.14), rgba(157, 78, 221, 0.2), rgba(255, 42, 133, 0.16));
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.16), rgba(168, 85, 247, 0.22), rgba(255, 42, 133, 0.18));
+    border: 1px solid rgba(255, 255, 255, 0.12);
     display: grid;
     place-items: center;
     font-size: 44px;
@@ -337,8 +471,8 @@
     border-radius: 8px;
     font-size: 10px;
     font-weight: 800;
-    background: linear-gradient(90deg, var(--pink), var(--purple));
-    color: #fff;
+    background: linear-gradient(90deg, var(--cyan), var(--pink));
+    color: #050814;
   }
 
   .stock-pill {
@@ -349,7 +483,7 @@
     border-radius: 7px;
     font-size: 10px;
     font-weight: 700;
-    background: rgba(5, 8, 20, 0.72);
+    background: rgba(5, 8, 20, 0.76);
     backdrop-filter: blur(8px);
     color: #e2e8f0;
   }
@@ -396,29 +530,34 @@
     border-radius: 12px;
     border: none;
     background: linear-gradient(135deg, var(--cyan), var(--indigo), var(--pink));
+    background-size: 200% 200%;
+    animation: iridFlow 4.5s ease infinite;
     color: #fff;
     font-weight: 700;
     font-size: 12px;
     cursor: pointer;
+    transition: transform 0.15s ease;
   }
 
+  .add-btn:active { transform: scale(0.93); }
+
   .add-btn.out {
+    animation: none;
     background: rgba(255, 255, 255, 0.1);
     color: var(--muted);
   }
 
-  /* Нижняя навигация */
   .bottom-nav {
     position: fixed;
     bottom: 14px;
     left: 50%;
     transform: translateX(-50%);
     width: calc(100% - 32px);
-    max-width: 508px;
+    max-width: 528px;
     border-radius: 24px;
     padding: 6px;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 6px;
     z-index: 40;
   }
@@ -427,24 +566,24 @@
     border: none;
     background: transparent;
     color: var(--muted);
-    padding: 9px 8px;
+    padding: 9px 6px;
     border-radius: 18px;
     font-size: 12px;
     font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
     cursor: pointer;
     transition: all 0.2s ease;
   }
 
   .nav-btn.active {
-    background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(255, 42, 133, 0.22));
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.25), rgba(168, 85, 247, 0.24), rgba(255, 42, 133, 0.25));
     color: #fff;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
   }
 
-  /* Корзина / список выбора */
   .cart-item {
     border-radius: 18px;
     padding: 12px 14px;
@@ -453,6 +592,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+    animation: cardIn 0.25s ease;
   }
 
   .qty-box {
@@ -465,7 +605,7 @@
     width: 28px;
     height: 28px;
     border-radius: 9px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     background: rgba(255, 255, 255, 0.08);
     color: #fff;
     font-weight: 800;
@@ -477,21 +617,43 @@
     padding: 14px;
     border-radius: 16px;
     border: none;
-    background: linear-gradient(135deg, var(--cyan), var(--indigo), var(--pink));
-    background-size: 200% 200%;
-    animation: gradientShift 4s ease infinite;
+    background: linear-gradient(135deg, var(--cyan), var(--indigo), var(--purple), var(--pink));
+    background-size: 240% 240%;
+    animation: iridFlow 4s ease infinite;
     color: #fff;
     font-size: 15px;
     font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 10px 26px rgba(0, 229, 255, 0.28);
+    box-shadow: 0 10px 26px rgba(0, 229, 255, 0.25), 0 10px 26px rgba(255, 42, 133, 0.2);
+    transition: transform 0.16s ease;
   }
 
-  /* Шторка карточки товара */
+  .btn-main:active { transform: scale(0.98); }
+
+  .admin-card {
+    border-radius: 22px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  .field-inp, .field-sel {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(7, 11, 28, 0.78);
+    color: #fff;
+    font-size: 13.5px;
+    margin-bottom: 10px;
+    outline: none;
+  }
+
+  .field-inp:focus, .field-sel:focus { border-color: var(--cyan); }
+
   .sheet-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(3, 5, 14, 0.72);
+    background: rgba(3, 5, 14, 0.74);
     backdrop-filter: blur(8px);
     z-index: 60;
     opacity: 0;
@@ -506,11 +668,11 @@
     bottom: 0;
     transform: translate(-50%, 105%);
     width: 100%;
-    max-width: 540px;
+    max-width: 560px;
     border-radius: 28px 28px 0 0;
     background: var(--glass-strong);
     backdrop-filter: blur(28px) saturate(180%);
-    border-top: 1px solid rgba(0, 229, 255, 0.35);
+    border-top: 1px solid rgba(0, 229, 255, 0.4);
     padding: 14px 20px 28px;
     z-index: 70;
     transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -521,7 +683,7 @@
     width: 42px;
     height: 4px;
     border-radius: 99px;
-    background: rgba(255, 255, 255, 0.25);
+    background: linear-gradient(90deg, var(--cyan), var(--pink));
     margin: 0 auto 14px;
   }
 
@@ -529,9 +691,10 @@
     position: fixed;
     top: 18px;
     left: 50%;
-    transform: translate(-50%, -120%);
-    background: rgba(12, 18, 44, 0.94);
+    transform: translate(-50%, -140%);
+    background: rgba(10, 16, 40, 0.94);
     border: 1px solid var(--cyan);
+    box-shadow: 0 8px 24px rgba(0, 229, 255, 0.25);
     color: #fff;
     padding: 10px 18px;
     border-radius: 99px;
@@ -557,7 +720,7 @@
     <div class="orb orb-3"></div>
   </div>
 
-  <div id="toast" class="toast">Добавлено в список</div>
+  <div id="toast" class="toast">Добавлено в заказ</div>
 
   <div class="container">
     <header class="header liquid-glass">
@@ -566,8 +729,8 @@
           <div class="avatar-inner"><span>HUB</span></div>
         </div>
         <div>
-          <div class="brand-title">HUB SHOP <span class="badge-store">CATALOG</span></div>
-          <div class="brand-sub">Витрина товаров и предложений</div>
+          <div class="brand-title">HUB SHOP <span class="badge-store">STORE</span></div>
+          <div id="shopSubtitle" class="brand-sub">Каталог · Категории · Заказы</div>
         </div>
       </div>
 
@@ -577,50 +740,81 @@
       </div>
     </header>
 
-    <!-- КАТАЛОГ -->
+    <!-- КАТАЛОГ И КАТЕГОРИИ -->
     <main id="view-catalog">
       <div class="hero-banner liquid-glass">
-        <h2 class="hero-title">Каталог товаров HUB SHOP</h2>
-        <p class="hero-desc">Выбирай категории, смотри позиции и собирай список товаров для заказа.</p>
+        <h2 class="hero-title">Каталог HUB SHOP</h2>
+        <p id="heroDesc" class="hero-desc">Выбери категорию и нужный товар — заявка уйдёт менеджеру в Telegram.</p>
       </div>
 
       <div class="search-wrap">
         <span class="search-icon">🔍</span>
-        <input id="searchInput" class="search-input" type="text" placeholder="Найти товар в каталоге..." oninput="renderProducts()">
+        <input id="searchInput" class="search-input" type="text" placeholder="Поиск товара в категории..." oninput="renderProducts()">
       </div>
 
       <div id="catsBar" class="cats-scroll"></div>
       <div id="productsGrid" class="products-grid"></div>
     </main>
 
-    <!-- СПИСОК / ЗАЯВКА -->
+    <!-- ОФОРМЛЕНИЕ ЗАКАЗА -->
     <main id="view-cart" style="display:none">
       <div class="liquid-glass" style="border-radius:24px; padding:18px; margin-bottom:14px;">
-        <h2 style="margin:0 0 4px; font-size:18px;">🛒 Выбранные товары</h2>
-        <p style="margin:0; font-size:12.5px; color:var(--muted);">Сформируй список позиций и отправь заявку в чат с ботом.</p>
+        <h2 style="margin:0 0 4px; font-size:18px;">🛒 Ваш заказ</h2>
+        <p style="margin:0; font-size:12.5px; color:var(--muted);">Проверьте выбранные товары и отправьте заказ менеджеру.</p>
       </div>
+      <div id="orderSuccessBox" style="display:none"></div>
       <div id="cartItems"></div>
       <div id="cartSummary" style="display:none; margin-top:14px;" class="liquid-glass">
         <div style="padding:16px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-            <span style="color:var(--muted);font-size:14px;">Итого по каталогу:</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span style="color:var(--muted);font-size:14px;">Сумма заказа:</span>
             <strong id="cartTotal" style="font-size:19px;color:var(--cyan);">0</strong>
           </div>
-          <input id="buyerNote" class="search-input" style="padding-left:14px;margin-bottom:12px;" type="text" placeholder="Комментарий или контакт для связи (необязательно)">
-          <button class="btn-main" onclick="submitInquiry()">Отправить заявку по списку</button>
+          <select id="deliveryType" class="field-sel">
+            <option value="pickup">Самовывоз</option>
+            <option value="delivery">Доставка</option>
+          </select>
+          <input id="buyerNote" class="field-inp" type="text" placeholder="Контакт / адрес / комментарий для менеджера">
+          <button class="btn-main" onclick="submitOrder()">Оформить заказ менеджеру</button>
         </div>
+      </div>
+    </main>
+
+    <!-- АДМИН-ПАНЕЛЬ В WEB APP: КАТЕГОРИИ И ТОВАРЫ -->
+    <main id="view-admin" style="display:none">
+      <div class="admin-card liquid-glass">
+        <h3 style="margin:0 0 10px;font-size:16px;">📁 Новая категория</h3>
+        <input id="newCatIcon" class="field-inp" type="text" value="📁" placeholder="Эмодзи категории">
+        <input id="newCatName" class="field-inp" type="text" placeholder="Название категории (например, Одежда)">
+        <button class="btn-main" onclick="createCategory()">Добавить категорию</button>
+      </div>
+
+      <div class="admin-card liquid-glass">
+        <h3 style="margin:0 0 10px;font-size:16px;">📦 Новый товар в категории</h3>
+        <select id="newProdCat" class="field-sel"></select>
+        <input id="newProdIcon" class="field-inp" type="text" value="📦" placeholder="Эмодзи товара">
+        <input id="newProdTitle" class="field-inp" type="text" placeholder="Название товара">
+        <input id="newProdVariant" class="field-inp" type="text" placeholder="Вариант / размер / вкус">
+        <input id="newProdPrice" class="field-inp" type="number" placeholder="Цена">
+        <input id="newProdStock" class="field-inp" type="number" value="10" placeholder="Остаток на складе">
+        <input id="newProdDesc" class="field-inp" type="text" placeholder="Описание товара">
+        <button class="btn-main" onclick="createProduct()">Добавить товар</button>
       </div>
     </main>
   </div>
 
-  <nav class="bottom-nav liquid-glass">
+  <nav id="bottomNav" class="bottom-nav liquid-glass" style="grid-template-columns: repeat(2, 1fr);">
     <button class="nav-btn active" id="nav-catalog" onclick="switchTab('catalog')">
       <span>📦</span>
       <span>Каталог</span>
     </button>
     <button class="nav-btn" id="nav-cart" onclick="switchTab('cart')">
       <span>🛒</span>
-      <span>Список (<span id="navCartBadge">0</span>)</span>
+      <span>Заказ (<span id="navCartBadge">0</span>)</span>
+    </button>
+    <button class="nav-btn" id="nav-admin" style="display:none" onclick="switchTab('admin')">
+      <span>⚙️</span>
+      <span>Админ</span>
     </button>
   </nav>
 
@@ -635,22 +829,24 @@
   if (tg) {
     tg.ready();
     tg.expand();
-    tg.setHeaderColor('#050814');
-    tg.setBackgroundColor('#050814');
+    tg.setHeaderColor('#040714');
+    tg.setBackgroundColor('#040714');
   }
 
   const state = {
+    managerContact: '@manager',
     categories: [],
     products: [],
+    isAdmin: false,
     activeCat: 'all',
-    cart: {}, // { [productId]: qty }
+    cart: {},
   };
 
   function showToast(msg) {
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.classList.add('show');
-    setTimeout(() => el.classList.remove('show'), 2000);
+    setTimeout(() => el.classList.remove('show'), 2200);
   }
 
   function esc(str) {
@@ -662,17 +858,45 @@
   }
 
   function formatPrice(val) {
-    return `${Number(val || 0).toLocaleString('ru-RU')} ₽`;
+    return `${Number(val || 0).toLocaleString('ru-RU')}`;
+  }
+
+  function getAuthHeaders() {
+    const uid = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : '';
+    return {
+      'Content-Type': 'application/json',
+      'X-Init-Data': tg?.initData || '',
+      'X-TG-User-Id': uid,
+    };
   }
 
   async function loadCatalog() {
     try {
-      const res = await fetch('/api/catalog', {
-        headers: { 'X-Init-Data': tg?.initData || '' },
-      });
+      const res = await fetch('/api/catalog', { headers: getAuthHeaders() });
       const data = await res.json();
       state.categories = data.categories || [];
       state.products = data.products || [];
+      state.isAdmin = Boolean(data.is_admin);
+
+      if (data.shop_note) {
+        document.getElementById('heroDesc').textContent = data.shop_note;
+      }
+      if (data.manager_contact) {
+        state.managerContact = data.manager_contact;
+        document.getElementById('shopSubtitle').textContent = `Менеджер: ${data.manager_contact}`;
+      }
+
+      const nav = document.getElementById('bottomNav');
+      const adminBtn = document.getElementById('nav-admin');
+      if (state.isAdmin) {
+        nav.style.gridTemplateColumns = 'repeat(3, 1fr)';
+        adminBtn.style.display = 'flex';
+        fillAdminCategories();
+      } else {
+        nav.style.gridTemplateColumns = 'repeat(2, 1fr)';
+        adminBtn.style.display = 'none';
+      }
+
       renderCategories();
       renderProducts();
     } catch (e) {
@@ -681,19 +905,32 @@
     }
   }
 
+  function fillAdminCategories() {
+    const sel = document.getElementById('newProdCat');
+    if (!sel) return;
+    sel.innerHTML = state.categories.map(c =>
+      `<option value="${c.id}">${esc(c.icon || '📁')} ${esc(c.name)}</option>`
+    ).join('');
+  }
+
   function switchTab(tab) {
     document.getElementById('view-catalog').style.display = tab === 'catalog' ? 'block' : 'none';
     document.getElementById('view-cart').style.display = tab === 'cart' ? 'block' : 'none';
+    document.getElementById('view-admin').style.display = tab === 'admin' ? 'block' : 'none';
+
     document.getElementById('nav-catalog').classList.toggle('active', tab === 'catalog');
     document.getElementById('nav-cart').classList.toggle('active', tab === 'cart');
-    if (tab === 'cart') renderCart();
+    document.getElementById('nav-admin').classList.toggle('active', tab === 'admin');
+
+    if (tab === 'cart') { stopOrderPixelMorph(); document.getElementById('orderSuccessBox').style.display = 'none'; renderCart(); }
+    if (tab === 'admin') fillAdminCategories();
   }
 
   function renderCategories() {
     const bar = document.getElementById('catsBar');
-    const allBtn = `<button class="cat-chip ${state.activeCat === 'all' ? 'active' : ''}" onclick="setCat('all')">✨ Все</button>`;
+    const allBtn = `<button class="cat-chip ${state.activeCat === 'all' ? 'active' : ''}" onclick="setCat('all')">✨ Все категории</button>`;
     const catBtns = state.categories.map(c =>
-      `<button class="cat-chip ${state.activeCat === c.id ? 'active' : ''}" onclick="setCat(${c.id})">${esc(c.icon)} ${esc(c.name)}</button>`
+      `<button class="cat-chip ${state.activeCat === c.id ? 'active' : ''}" onclick="setCat(${c.id})">${esc(c.icon || '📁')} ${esc(c.name)}</button>`
     ).join('');
     bar.innerHTML = allBtn + catBtns;
   }
@@ -709,22 +946,26 @@
     const q = document.getElementById('searchInput').value.trim().toLowerCase();
 
     const list = state.products.filter(p => {
-      const okCat = state.activeCat === 'all' || p.category_id === state.activeCat;
-      const okQ = !q || p.title.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q);
+      const okCat = state.activeCat === 'all' || Number(p.category_id) === Number(state.activeCat);
+      const okQ = !q
+        || (p.title || '').toLowerCase().includes(q)
+        || (p.description || '').toLowerCase().includes(q)
+        || (p.variant || '').toLowerCase().includes(q);
       return okCat && okQ;
     });
 
     if (!list.length) {
-      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">Товаров пока нет</div>`;
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">В этой категории пока нет товаров</div>`;
       return;
     }
 
     grid.innerHTML = list.map((p, i) => {
-      const cat = state.categories.find(c => c.id === p.category_id);
+      const cat = state.categories.find(c => Number(c.id) === Number(p.category_id));
       const inStock = Number(p.stock) > 0;
       const media = p.image_url
         ? `<img src="${esc(p.image_url)}" alt="">`
         : `<span>${esc(p.icon || '📦')}</span>`;
+      const varText = p.variant ? ` · ${esc(p.variant)}` : '';
 
       return `
         <div class="prod-card liquid-glass" style="animation-delay:${i * 0.03}s" onclick="openProduct(${p.id})">
@@ -734,16 +975,16 @@
               ${media}
               <span class="stock-pill">${inStock ? `В наличии: ${p.stock}` : 'Нет в наличии'}</span>
             </div>
-            <div class="prod-title">${esc(p.title)}</div>
-            <div class="prod-cat-lbl">${cat ? esc(cat.icon + ' ' + cat.name) : ''}</div>
+            <div class="prod-title">${esc(p.title)}${varText}</div>
+            <div class="prod-cat-lbl">${cat ? esc((cat.icon || '📁') + ' ' + cat.name) : ''}</div>
           </div>
           <div class="prod-footer">
             <div>
-              ${p.old_price > p.price ? `<span class="old-price">${formatPrice(p.old_price)}</span>` : ''}
+              ${Number(p.old_price) > Number(p.price) ? `<span class="old-price">${formatPrice(p.old_price)}</span>` : ''}
               <span class="cur-price">${formatPrice(p.price)}</span>
             </div>
             <button class="add-btn ${inStock ? '' : 'out'}" onclick="event.stopPropagation(); addToCart(${p.id})">
-              ${inStock ? '+ В список' : '—'}
+              ${inStock ? '+ В заказ' : '—'}
             </button>
           </div>
         </div>
@@ -752,24 +993,25 @@
   }
 
   function openProduct(id) {
-    const p = state.products.find(x => x.id === id);
+    const p = state.products.find(x => Number(x.id) === Number(id));
     if (!p) return;
-    const cat = state.categories.find(c => c.id === p.category_id);
+    const cat = state.categories.find(c => Number(c.id) === Number(p.category_id));
     const inStock = Number(p.stock) > 0;
 
     const media = p.image_url
       ? `<img src="${esc(p.image_url)}" style="width:100%;height:165px;object-fit:cover;border-radius:18px;margin-bottom:14px;">`
-      : `<div style="height:115px;border-radius:20px;background:linear-gradient(135deg,rgba(0,229,255,.16),rgba(255,42,133,.16));display:grid;place-items:center;font-size:52px;margin-bottom:14px;">${esc(p.icon || '📦')}</div>`;
+      : `<div style="height:115px;border-radius:20px;background:linear-gradient(135deg,rgba(0,229,255,.18),rgba(168,85,247,.18),rgba(255,42,133,.18));display:grid;place-items:center;font-size:52px;margin-bottom:14px;">${esc(p.icon || '📦')}</div>`;
 
     document.getElementById('sheetContent').innerHTML = `
       ${media}
       <div style="font-size:12px;color:var(--cyan);font-weight:700;margin-bottom:4px;">
-        ${cat ? esc(cat.icon + ' ' + cat.name) : 'Каталог'}
+        ${cat ? esc((cat.icon || '📁') + ' ' + cat.name) : 'Каталог'}
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px;">
         <h3 style="margin:0;font-size:19px;">${esc(p.title)}</h3>
         <strong style="font-size:18px;color:#fff;white-space:nowrap;">${formatPrice(p.price)}</strong>
       </div>
+      ${p.variant ? `<div style="font-size:12.5px;color:#e2e8f0;margin-bottom:8px;">Вариант: <b>${esc(p.variant)}</b></div>` : ''}
       <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">
         ${inStock ? `Наличие: ${p.stock} шт.` : 'Сейчас нет в наличии'}
       </div>
@@ -777,7 +1019,7 @@
         ${esc(p.description || 'Описание товара отсутствует.')}
       </p>
       <button class="btn-main" ${inStock ? '' : 'disabled'} onclick="addToCart(${p.id}); closeSheet();">
-        ${inStock ? 'Добавить в список' : 'Нет в наличии'}
+        ${inStock ? 'Добавить в заказ' : 'Нет в наличии'}
       </button>
     `;
 
@@ -797,17 +1039,24 @@
   }
 
   function addToCart(id) {
-    const p = state.products.find(x => x.id === id);
+    const p = state.products.find(x => Number(x.id) === Number(id));
     if (!p || Number(p.stock) <= 0) return;
-    state.cart[id] = (state.cart[id] || 0) + 1;
+    const cur = state.cart[id] || 0;
+    if (cur >= Number(p.stock)) {
+      showToast('Больше нет в наличии');
+      return;
+    }
+    state.cart[id] = cur + 1;
     updateCartBadges();
     showToast(`Добавлено: ${p.title}`);
   }
 
   function changeQty(id, delta) {
+    const p = state.products.find(x => Number(x.id) === Number(id));
+    const maxStock = p ? Number(p.stock) : 999;
     const next = (state.cart[id] || 0) + delta;
     if (next <= 0) delete state.cart[id];
-    else state.cart[id] = next;
+    else state.cart[id] = Math.min(next, maxStock);
     updateCartBadges();
     renderCart();
   }
@@ -816,11 +1065,11 @@
     const container = document.getElementById('cartItems');
     const summary = document.getElementById('cartSummary');
     const entries = Object.entries(state.cart)
-      .map(([id, qty]) => ({ prod: state.products.find(p => p.id === Number(id)), qty }))
+      .map(([id, qty]) => ({ prod: state.products.find(p => Number(p.id) === Number(id)), qty }))
       .filter(x => x.prod);
 
     if (!entries.length) {
-      container.innerHTML = `<div class="empty-state liquid-glass" style="border-radius:20px;">Список пуст — добавьте товары из каталога</div>`;
+      container.innerHTML = `<div class="empty-state liquid-glass" style="border-radius:20px;">Выберите категорию и добавьте товары в заказ</div>`;
       summary.style.display = 'none';
       return;
     }
@@ -832,7 +1081,7 @@
         <div class="cart-item liquid-glass">
           <div>
             <div style="font-weight:700;font-size:14px;">${esc(prod.icon || '📦')} ${esc(prod.title)}</div>
-            <div style="font-size:12px;color:var(--muted);">${formatPrice(prod.price)} × ${qty}</div>
+            <div style="font-size:12px;color:var(--muted);">${prod.variant ? esc(prod.variant) + ' · ' : ''}${formatPrice(prod.price)} × ${qty}</div>
           </div>
           <div class="qty-box">
             <button class="qty-btn" onclick="changeQty(${prod.id}, -1)">−</button>
@@ -847,13 +1096,241 @@
     summary.style.display = 'block';
   }
 
-  async function submitInquiry() {
+  let orderAnimRaf = null;
+  let orderAnimTimer = null;
+
+  function stopOrderPixelMorph() {
+    if (orderAnimRaf) {
+      cancelAnimationFrame(orderAnimRaf);
+      orderAnimRaf = null;
+    }
+    if (orderAnimTimer) {
+      clearTimeout(orderAnimTimer);
+      orderAnimTimer = null;
+    }
+  }
+
+  function buildPixelTargets(labelText, w, h, cols, rows, isAvatar) {
+    const off = document.createElement('canvas');
+    off.width = cols;
+    off.height = rows;
+    const octx = off.getContext('2d');
+    octx.clearRect(0, 0, cols, rows);
+
+    if (isAvatar) {
+      const padX = Math.floor(cols * 0.34);
+      const padY = Math.max(2, Math.floor(rows * 0.14));
+      const boxW = cols - padX * 2;
+      const boxH = rows - padY * 2;
+
+      octx.strokeStyle = '#ffffff';
+      octx.lineWidth = 2;
+      octx.strokeRect(padX + 0.5, padY + 0.5, Math.max(4, boxW - 1), Math.max(4, boxH - 1));
+
+      octx.fillStyle = '#ffffff';
+      octx.font = `900 ${Math.max(8, Math.floor(boxH * 0.44))}px monospace`;
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      octx.fillText('HUB', cols / 2, rows * 0.39);
+
+      octx.font = `700 ${Math.max(6, Math.floor(boxH * 0.24))}px monospace`;
+      octx.fillText('SHOP', cols / 2, rows * 0.69);
+    } else {
+      octx.fillStyle = '#ffffff';
+      const maxTextW = cols - 6;
+      let fontSize = Math.max(9, Math.floor(rows * 0.42));
+      octx.font = `800 ${fontSize}px monospace`;
+      while (fontSize > 7 && octx.measureText(labelText).width > maxTextW) {
+        fontSize -= 1;
+        octx.font = `800 ${fontSize}px monospace`;
+      }
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      octx.fillText(labelText, cols / 2, rows / 2 + 0.5);
+    }
+
+    const img = octx.getImageData(0, 0, cols, rows).data;
+    const pts = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const alpha = img[(r * cols + c) * 4 + 3];
+        if (alpha > 95) {
+          pts.push({
+            x: (c + 0.5) * (w / cols),
+            y: (r + 0.5) * (h / rows),
+          });
+        }
+      }
+    }
+    return pts;
+  }
+
+  function startOrderPixelMorph(managerHandle) {
+    stopOrderPixelMorph();
+    const canvas = document.getElementById('orderPixelCanvas');
+    const phaseEl = document.getElementById('pixelPhaseLabel');
+    if (!canvas) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = canvas.clientWidth || 320;
+    const h = canvas.clientHeight || 124;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const cols = 64;
+    const rows = 24;
+    const pxW = Math.max(2.5, (w / cols) * 0.84);
+    const pxH = Math.max(2.5, (h / rows) * 0.84);
+
+    const cleanManager = (managerHandle || '@manager').trim() || '@manager';
+    const handleWithAt = cleanManager.startsWith('@') ? cleanManager : `@${cleanManager}`;
+
+    const avatarPts = buildPixelTargets('HUB SHOP', w, h, cols, rows, true);
+    const managerPts = buildPixelTargets(handleWithAt, w, h, cols, rows, false);
+    const total = Math.max(avatarPts.length, managerPts.length, 48);
+
+    const palette = ['#00e5ff', '#6366f1', '#a855f7', '#ff2a85', '#38bdf8'];
+    const particles = Array.from({ length: total }, (_, idx) => {
+      const a = avatarPts[idx % Math.max(1, avatarPts.length)] || { x: w * 0.5, y: h * 0.5 };
+      const m = managerPts[idx % Math.max(1, managerPts.length)] || { x: w * 0.5, y: h * 0.5 };
+      return {
+        x: Math.random() * w,
+        y: Math.random() * h,
+        sx: Math.random() * w,
+        sy: Math.random() * h,
+        ax: a.x,
+        ay: a.y,
+        mx: m.x,
+        my: m.y,
+        fromX: null,
+        fromY: null,
+        color: palette[idx % palette.length],
+        delay: (idx % 18) * 0.016,
+      };
+    });
+
+    let mode = 'to_avatar';
+    let phaseStart = performance.now();
+
+    function scheduleNextPhase(nextMode, ms) {
+      orderAnimTimer = setTimeout(() => {
+        mode = nextMode;
+        phaseStart = performance.now();
+        if (phaseEl) {
+          if (mode === 'to_avatar' || mode === 'hold_avatar') {
+            phaseEl.textContent = 'Аватарка: HUB SHOP';
+          } else {
+            phaseEl.textContent = `Менеджер: ${handleWithAt}`;
+          }
+        }
+        if (mode === 'hold_avatar') scheduleNextPhase('to_manager', 1250);
+        else if (mode === 'to_manager') scheduleNextPhase('hold_manager', 950);
+        else if (mode === 'hold_manager') scheduleNextPhase('to_avatar', 1800);
+      }, ms);
+    }
+
+    if (phaseEl) phaseEl.textContent = 'Сборка: HUB SHOP';
+    scheduleNextPhase('hold_avatar', 950);
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function frame(now) {
+      ctx.clearRect(0, 0, w, h);
+      const elapsed = (now - phaseStart) / 1000;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+
+        if (mode === 'to_avatar') {
+          const t = Math.min(1, Math.max(0, (elapsed - p.delay) / 0.65));
+          const e = easeOutCubic(t);
+          p.x = p.sx + (p.ax - p.sx) * e;
+          p.y = p.sy + (p.ay - p.sy) * e;
+        } else if (mode === 'hold_avatar') {
+          const tx = p.ax + Math.sin(now * 0.004 + i) * 0.6;
+          const ty = p.ay + Math.cos(now * 0.004 + i) * 0.6;
+          p.x += (tx - p.x) * 0.25;
+          p.y += (ty - p.y) * 0.25;
+        } else if (mode === 'to_manager') {
+          const t = Math.min(1, Math.max(0, (elapsed - p.delay) / 0.65));
+          const e = easeOutCubic(t);
+          if (p.fromX === null) p.fromX = p.x;
+          if (p.fromY === null) p.fromY = p.y;
+          const arcLift = Math.sin(e * Math.PI) * -10;
+          p.x = p.fromX + (p.mx - p.fromX) * e;
+          p.y = p.fromY + (p.my - p.fromY) * e + arcLift;
+        } else {
+          p.fromX = null;
+          p.fromY = null;
+          const tx = p.mx + Math.sin(now * 0.0035 + i * 0.5) * 0.55;
+          const ty = p.my + Math.cos(now * 0.0035 + i * 0.5) * 0.55;
+          p.x += (tx - p.x) * 0.25;
+          p.y += (ty - p.y) * 0.25;
+        }
+
+        ctx.fillStyle = p.color;
+        ctx.fillRect(
+          Math.round(p.x - pxW / 2),
+          Math.round(p.y - pxH / 2),
+          Math.round(pxW),
+          Math.round(pxH)
+        );
+      }
+
+      orderAnimRaf = requestAnimationFrame(frame);
+    }
+
+    orderAnimRaf = requestAnimationFrame(frame);
+  }
+
+  function renderOrderSuccess(itemsList, totalVal, deliveryType) {
+    const box = document.getElementById('orderSuccessBox');
+    const rowsHtml = itemsList.map(it => `
+      <div class="order-success-row">
+        <span>${esc(it.title)}${it.variant ? ' · ' + esc(it.variant) : ''} × ${it.qty}</span>
+        <strong>${formatPrice(it.sum)}</strong>
+      </div>
+    `).join('');
+
+    box.innerHTML = `
+      <div class="order-success-card liquid-glass">
+        <div class="pixel-morph-stage">
+          <canvas id="orderPixelCanvas" class="pixel-canvas"></canvas>
+          <span id="pixelPhaseLabel" class="pixel-phase-pill">Сборка: HUB SHOP</span>
+        </div>
+        <h3 class="order-success-title">Заказ оформлен!</h3>
+        <p class="order-success-sub">
+          Заявка отправлена менеджеру в Telegram (${deliveryType === 'delivery' ? 'Доставка' : 'Самовывоз'}).
+        </p>
+        <div class="order-success-items">
+          ${rowsHtml}
+          <div class="order-success-row" style="border-top:1px solid rgba(255,255,255,0.1);margin-top:6px;padding-top:8px;">
+            <span style="color:var(--muted);">Итого:</span>
+            <strong style="color:var(--cyan);font-size:15px;">${formatPrice(totalVal)}</strong>
+          </div>
+        </div>
+        <button class="btn-main" onclick="document.getElementById('orderSuccessBox').style.display='none'; switchTab('catalog');">
+          Вернуться в каталог
+        </button>
+      </div>
+    `;
+    box.style.display = 'block';
+    startOrderPixelMorph(state.managerContact);
+  }
+
+  async function submitOrder() {
     const entries = Object.entries(state.cart)
-      .map(([id, qty]) => ({ prod: state.products.find(p => p.id === Number(id)), qty }))
+      .map(([id, qty]) => ({ prod: state.products.find(p => Number(p.id) === Number(id)), qty }))
       .filter(x => x.prod);
     if (!entries.length) return;
 
     const note = document.getElementById('buyerNote').value.trim();
+    const deliveryType = document.getElementById('deliveryType').value;
+    const uid = tg?.initDataUnsafe?.user?.id || 0;
     const itemsPayload = entries.map(({ prod, qty }) => ({
       id: prod.id,
       title: prod.title,
@@ -862,21 +1339,88 @@
     }));
 
     try {
-      await fetch('/api/inquiry', {
+      const res = await fetch('/api/order', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Init-Data': tg?.initData || '',
-        },
-        body: JSON.stringify({ items: itemsPayload, note }),
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          items: itemsPayload,
+          note,
+          delivery_type: deliveryType,
+          user_id: uid,
+          init_data: tg?.initData || '',
+        }),
       });
+      if (!res.ok) {
+        showToast('Ошибка при оформлении заказа');
+        return;
+      }
+      const resultData = await res.json().catch(() => ({}));
+      const orderedSnapshot = entries.map(({ prod, qty }) => ({
+        title: prod.title,
+        variant: prod.variant || '',
+        qty,
+        sum: Number(prod.price) * qty,
+      }));
       state.cart = {};
       updateCartBadges();
-      renderCart();
-      showToast('Заявка отправлена!');
-      if (tg?.close) setTimeout(() => tg.close(), 700);
+      document.getElementById('cartSummary').style.display = 'none';
+      document.getElementById('cartItems').innerHTML = '';
+      renderOrderSuccess(orderedSnapshot, resultData.total || sum, deliveryType);
+      await loadCatalog();
+      showToast('Заказ отправлен менеджеру!');
     } catch (e) {
-      showToast('Ошибка отправки заявки');
+      showToast('Ошибка сети при отправке заказа');
+    }
+  }
+
+  async function createCategory() {
+    const name = document.getElementById('newCatName').value.trim();
+    const icon = document.getElementById('newCatIcon').value.trim() || '📁';
+    if (!name) {
+      showToast('Введите название категории');
+      return;
+    }
+    const res = await fetch('/api/admin/category', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ name, icon, sort_order: 10 }),
+    });
+    if (res.ok) {
+      document.getElementById('newCatName').value = '';
+      await loadCatalog();
+      showToast('Категория добавлена');
+    } else {
+      showToast('Не удалось добавить категорию');
+    }
+  }
+
+  async function createProduct() {
+    const category_id = Number(document.getElementById('newProdCat').value || 0);
+    const icon = document.getElementById('newProdIcon').value.trim() || '📦';
+    const title = document.getElementById('newProdTitle').value.trim();
+    const variant = document.getElementById('newProdVariant').value.trim();
+    const price = Number(document.getElementById('newProdPrice').value || 0);
+    const stock = Number(document.getElementById('newProdStock').value || 10);
+    const description = document.getElementById('newProdDesc').value.trim();
+    if (!title) {
+      showToast('Введите название товара');
+      return;
+    }
+    const res = await fetch('/api/admin/product', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ category_id, icon, title, variant, price, stock, description }),
+    });
+    if (res.ok) {
+      document.getElementById('newProdTitle').value = '';
+      document.getElementById('newProdVariant').value = '';
+      document.getElementById('newProdPrice').value = '';
+      document.getElementById('newProdDesc').value = '';
+      await loadCatalog();
+      switchTab('catalog');
+      showToast('Товар добавлен в категорию');
+    } else {
+      showToast('Не удалось добавить товар');
     }
   }
 
